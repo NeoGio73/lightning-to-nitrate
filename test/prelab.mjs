@@ -1,6 +1,7 @@
 // The pre-game page (prelab/index.html) in headless Chromium: on a desktop, on a phone 375 px wide and with
 // reduced motion, in each of the four modes. Every explorer is driven to each of its known answers
-// (data/prelab.json), the self-check is answered wrong and right, and the page must fetch nothing,
+// (data/prelab.json), the self-check is answered wrong and right, the course chips show only when the link
+// names no mode, and the page must fetch nothing,
 // leave no brace or asterisk in its text, and send no error to the console. The lightning on the cover
 // is held to the flash limit in data/config.json, to its switch, and to the device's reduced-motion setting.
 //
@@ -59,7 +60,7 @@ for (const run of RUNS) {
 		ok(await page.getAttribute('body', 'data-mode') === mode, tag('the page did not take the mode from the address'));
 		const bodyText = await page.$eval('main', e => e.innerText);
 		ok(!/\{[A-Za-z0-9_]+\}/.test(bodyText) && !bodyText.includes('**'), tag('a brace or an asterisk is left in the text'));
-		ok(await shown('.modes button[aria-pressed="true"]') === 1, tag('one mode chip should be pressed'));
+		ok(await shown('.modes') === 0 && await shown('.modes button') === 0, tag('the course chips should be hidden when the link names a mode'));
 
 		// the storm on the cover
 		const still = run.opt.reducedMotion === 'reduce';
@@ -166,6 +167,33 @@ for (const run of RUNS) {
 		if (SHOTS) await page.screenshot({ path: join(SHOTS, `${run.name.replace(' ', '-')}-${mode}.png`), fullPage: true });
 		await ctx.close();
 	}
+}
+
+// with no mode in the link the course chips are shown, the page opens in the first mode, and a chip changes the
+// course (and the start buttons) without hiding the chips
+for (const run of RUNS) {
+	const tag = s => `${run.name}, no mode in the link: ${s}`;
+	const ctx = await browser.newContext({ deviceScaleFactor: 1, ...run.opt });
+	const page = await ctx.newPage();
+	const errors = [];
+	page.on('pageerror', e => errors.push(e.message));
+	page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+	await page.goto(PAGE, { waitUntil: 'load' });
+	const shown = sel => page.$$eval(sel, els => els.filter(e => e.offsetParent !== null || e.getClientRects().length).length);
+	const hrefs = () => page.$$eval('a.go', els => els.map(e => e.getAttribute('href')));
+	ok(await page.getAttribute('body', 'data-mode') === MODES[0], tag(`the page should open in ${MODES[0]}`));
+	ok(await shown('.modes') === 1 && await shown('.modes button') === MODES.length, tag('the course chips should be shown'));
+	ok(await shown('.modes button[aria-pressed="true"]') === 1 && await page.getAttribute(`.modes button[data-mode="${MODES[0]}"]`, 'aria-pressed') === 'true', tag(`the ${MODES[0]} chip should be the one pressed`));
+	ok((await hrefs()).every(h => h.endsWith('?mode=' + MODES[0])), tag('the start buttons do not carry the first mode'));
+	for (const m of MODES.slice(1).concat(MODES[0])) {
+		await page.click(`.modes button[data-mode="${m}"]`);
+		ok(await page.getAttribute('body', 'data-mode') === m, tag(`the ${m} chip did not change the course`));
+		ok(await shown('.modes button[aria-pressed="true"]') === 1 && await page.getAttribute(`.modes button[data-mode="${m}"]`, 'aria-pressed') === 'true', tag(`the ${m} chip is not shown as pressed`));
+		ok(await shown('.modes') === 1, tag(`the chips disappeared after choosing ${m}`));
+		ok((await hrefs()).every(h => h.endsWith('?mode=' + m)), tag(`the start buttons do not carry ${m}`));
+	}
+	ok(errors.length === 0, tag('console errors: ' + errors.join(' | ')));
+	await ctx.close();
 }
 
 // without JavaScript the readings can still be read, and the notice takes the place of the explorers

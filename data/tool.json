@@ -1,0 +1,301 @@
+{
+ "_about": {
+  "what": "The words and display settings of the tool itself that are not in data/stages.json: the start screen, the labels in each 3D view, the cards, plots and controls of each stage, the summary bars, the About box and the code screen. Generic interface words (Next, Check, Try again, tab names) are in the code; anything that says something about chemistry or the world is here.",
+  "tokens": "A name in braces, such as {no_per_flash}, is replaced by that entry's value and unit from data/constants.json, as in data/stages.json. A name in double square brackets, such as [[T]], is filled in by the tool while it runs (a slider setting, a calculated result).",
+  "status_of_text": "Written during the build on 2026-11-30. The owner has not read it. The texts under 'fate' and 'rain' belong to stages 5 and 6 and wait for the co-author's review. Every sentence here is listed in REVIEW.md.",
+  "numbers": "The numbers here are display settings (slider ranges and steps, how fast a clock runs, how long an animation takes). None is a science value."
+ },
+ "start": {
+  "intro": "Follow one lightning flash from a Florida thunderstorm to nitrate in rain, in six stages.",
+  "choose": "Choose your course",
+  "prelab_link": "Read the pre-game review first",
+  "not_ready": "Not ready yet",
+  "start_button": "Start",
+  "graphics_checking": "Checking what your device's graphics can do…",
+  "graphics_chosen": "Graphics: [[tier]]. You can change it here or in the top bar.",
+  "no_webgl": "This tool draws its scenes with WebGL, and this browser does not offer it. Try a current version of Chrome, Edge, Firefox or Safari. You can still read the pre-game review:"
+ },
+ "view": {
+  "not_to_scale": "Not to scale"
+ },
+ "storm": {
+  "places": {
+   "florida": "Florida",
+   "gulf": "Gulf of Mexico",
+   "atlantic": "Atlantic Ocean"
+  },
+  "breeze": "Sea breeze",
+  "breezes_meet": "The sea breezes meet",
+  "cloud": "Thundercloud",
+  "charges": [
+   { "sign": "+", "label": "positive charge, top of the cloud", "height": 0.86 },
+   { "sign": "−", "label": "negative charge, middle of the cloud", "height": 0.5 },
+   { "sign": "+", "label": "small positive charge, cloud base", "height": 0.2 }
+  ],
+  "cg_button": "Trigger a flash",
+  "ic_button": "In-cloud flash",
+  "thermometer": "Channel temperature",
+  "thermometer_waiting": "Trigger a flash, then read the thermometer.",
+  "thermometer_after": "The channel reached {peak_temperature} for a moment.",
+  "described": "The storm scene: a map of Florida seen from the south-east, not to scale. Two sea breezes, drawn as rows of arrows, move inland from the two coasts and meet over the middle of the peninsula. A thundercloud grows where they meet. Its charge regions are marked: positive at the top, negative in the middle, a small positive region at the base.",
+  "flash_said": "A flash strikes from the cloud to the ground.",
+  "ic_said": "A flash lights up the inside of the cloud.",
+  "glow_said": "Reduce flashes is on: the channel glows and fades instead of flashing."
+ },
+ "channel": {
+  "slider": { "label": "Temperature of the air", "min": 300, "max": 6000, "step": 10, "start": 300, "page_step": 250, "unit": "K" },
+  "species": {
+   "N2": "N2, nitrogen",
+   "O2": "O2, oxygen",
+   "NO": "NO, nitrogen monoxide",
+   "N": "N, nitrogen atoms",
+   "O": "O, oxygen atoms"
+  },
+  "particles": 160,
+  "magnify": 10,
+  "magnified": "NO, magnified ×10",
+  "bars_title": "What the air is made of at equilibrium (% of the air)",
+  "readout": "At [[T]], NO is [[x]] of the air.",
+  "plot_title": "NO in the air against temperature",
+  "plot_x": "Temperature (K)",
+  "plot_y": "NO (% of the air)",
+  "plot_empty": "Move the temperature slider. The plot keeps every temperature you visit.",
+  "plot_said": "The plot holds [[n]] temperatures you have visited, from [[lo]] to [[hi]]. NO is highest at [[peak_T]] of those, with [[peak_x]] of the air.",
+  "scale": "Scale bar: [[L]]. The box is [[box]] across, the space that [[n]] particles of air take up at [[T]] and 1 atm. The particles are drawn far larger than life so that you can see them.",
+  "described": "A box of air from inside the channel, seen up close. Nitrogen atoms are drawn blue and oxygen atoms red; a molecule is two atoms side by side. The mix of particles follows the model at the temperature you set, and they move faster as the air gets hotter.",
+  "still": "Your device asks for reduced motion, so the particles stand still. Otherwise they move, faster as the air gets hotter.",
+  "find_status": "Hold the slider there for a moment.",
+  "find_held": "Found."
+ },
+ "cooldown": {
+  "run_button": "Cool the channel",
+  "rate_label": "How fast the channel cools",
+  "rates": [
+   { "scale": 0.1, "label": "10 times faster than lightning (×0.1)" },
+   { "scale": 0.3, "label": "about 3 times faster than lightning (×0.3)" },
+   { "scale": 1, "label": "lightning: a 1 cm channel (×1)" },
+   { "scale": 3, "label": "3 times slower (×3)" },
+   { "scale": 10, "label": "10 times slower (×10)" },
+   { "scale": 100, "label": "100 times slower (×100)" },
+   { "scale": 1000, "label": "1,000 times slower (×1,000)" },
+   { "scale": 10000, "label": "10,000 times slower (×10,000)" },
+   { "scale": 100000, "label": "100,000 times slower (×100,000)" }
+  ],
+  "run_seconds": 6,
+  "samples": 72,
+  "working": "The model is working out this cooling rate…",
+  "now": "[[t]] after the flash: [[T]]. Equilibrium allows [[eq]] NO; [[x]] is actually present.",
+  "result": "When the air has cooled to [[T]], [[x]] of it is left as NO. Equilibrium at that temperature allows [[eq]].",
+  "plot_title": "The cool-down: NO and temperature against time",
+  "plot_x": "Time after the flash (s, logarithmic scale)",
+  "plot_y_left": "NO (% of the air)",
+  "plot_y_right": "Temperature (K)",
+  "line_eq": "equilibrium allows",
+  "line_actual": "actually present",
+  "line_T": "temperature",
+  "table_t": "Time after the flash",
+  "plot_said": "Cooling rate: [[rate]]. Over [[span]], the temperature falls from [[T0]] to [[T1]]. The NO that equilibrium allows falls from [[eq0]] to [[eq1]]. The NO actually present starts at [[x0]] and ends at [[x1]].",
+  "plot_empty": "Press “Cool the channel” to run the model.",
+  "same_T": { "text": "Equilibrium gives that much NO at about [[T]]. The mixture left behind is the one the air had near that temperature, when the reactions became too slow to keep up with the cooling.", "modes": ["genchem2"] },
+  "nodes_to_verify": "The last two points of the cooling curve are an assumed tail, not measured:",
+  "described": "The same box of air, cooling. Its glow fades as the temperature falls. The particles drawn as NO follow the line “actually present”; the rest stand for the nitrogen and oxygen of the model's air."
+ },
+ "per_flash": {
+  "card_title": "What one flash makes",
+  "rows": [
+   { "label": "Nitrogen monoxide, NO", "key": "no_per_flash" },
+   { "label": "Mass of that NO", "key": "no_mass_per_flash" },
+   { "label": "Mass of the nitrogen in it", "key": "n_mass_per_flash" }
+  ],
+  "band_title": "Published values of NO per flash",
+  "band_x": "NO per flash (mol)",
+  "band_main": "Range: {no_per_flash}",
+  "band_points": [
+   { "key": "no_per_flash_optical", "label": "flashes counted by a satellite sensor" },
+   { "key": "no_per_flash_radio", "label": "flashes counted by a ground radio network" }
+  ],
+  "band_said": "The band covers {no_per_flash}. Two other estimates sit inside it: {no_per_flash_optical} (flashes counted by a satellite sensor) and {no_per_flash_radio} (flashes counted by a ground radio network).",
+  "world_title": "One flash, then the whole Earth for a year",
+  "world": "One flash's NO, at {global_flash_rate} all year round, adds up to about {global_from_flash_rate}. Published estimates run from {global_lightning_N_low} to {global_lightning_N_high}.",
+  "world_x": "Nitrogen fixed by lightning (Tg N/year)",
+  "world_said": "The estimate from one flash, {global_from_flash_rate}, falls inside the published range of {global_lightning_N_low} to {global_lightning_N_high}.",
+  "described": "The whole storm again, seen from further away and not to scale. A faint column marks where the channel heated the air.",
+  "routes": {
+   "modes": ["genchem1", "genchem2"],
+   "energy": {
+    "title": "Energy route",
+    "slider": { "label": "Energy of the flash", "step": 100000000, "page_step": 1000000000, "unit": "J" },
+    "result": "A flash of [[E]], at {yield_per_joule}, makes [[n]] of NO."
+   },
+   "air": {
+    "title": "Heated-air route",
+    "slider": { "label": "Air heated by the flash", "min": 1000, "max": 40000, "step": 100, "start": 10000, "page_step": 2000, "unit": "mol" },
+    "result": "If [[x]] of [[air]] of heated air is left as NO, the flash makes [[n]] of NO.",
+    "fraction_note": "The share left as NO is the one stage 3's model gives for lightning's cooling rate."
+   },
+   "mark_energy": "energy route",
+   "mark_air": "heated-air route",
+   "said": "The energy route gives [[e]] and the heated-air route [[a]]. The published value is {no_per_flash}."
+  }
+ },
+ "fate": {
+  "badge": "Provisional",
+  "note": "Provisional: this stage waits for the co-author's review.",
+  "clock_label": "Time since the flash",
+  "clock_start": "Start the clock",
+  "clock_pause": "Pause",
+  "clock_reset": "Start again",
+  "hours_per_second": 3,
+  "clock_max": { "value": 96, "unit": "h" },
+  "lifetime_label": "Lifetime of the NOx",
+  "lifetime_step": 1,
+  "rain_button": "Make it rain",
+  "species": {
+   "NO": "NO",
+   "NO2": "NO2",
+   "HNO3": "HNO3",
+   "NO3": "NO3- in rain"
+  },
+  "steps_title": "What has happened so far",
+  "result": "After [[t]], with a lifetime of [[tau]], [[f]] of the NOx has become nitric acid, and this rain brings it down as nitrate. The rest, [[rest]], is still in the air as NO and NO2.",
+  "plot_title": "NOx left and nitric acid made, against time",
+  "plot_x": "Time since the flash (h)",
+  "plot_y": "Share of the NOx from the flash (%)",
+  "line_left": "still NOx",
+  "line_acid": "become nitric acid",
+  "plot_said": "With a lifetime of [[tau]], after [[t]] the NOx left is [[left]] and the share that has become nitric acid is [[f]].",
+  "described": "The view from above the cloud tops, drifting downwind. Each dot is a molecule from the flash, labeled by what it has become: NO, NO2 or nitric acid. When it rains, the nitric acid falls as nitrate.",
+  "illustration": "Illustration: not a real path of air",
+  "trajectories": {
+   "needs": "trajectories",
+   "not_loaded": "Real paths of the air are not loaded yet. The drift in the view above is an illustration, not a real path.",
+   "map_title": "Real forward paths of the air from the storm",
+   "path_label": "Path [[i]]: starts [[h]] above ground",
+   "map_said": "[[n]] paths start at [[place]] ([[lat]], [[lon]]) at [[time]] UTC, one for each starting height. After [[t]] on the clock: [[where]] NOx left: [[left]].",
+   "where": "path [[i]] is at [[lat]], [[lon]], [[h]] above ground;",
+   "ended": "path [[i]] ended at [[end]];",
+   "weather": "Weather data: [[data]]. Paths worked out with NOAA's HYSPLIT model on the READY website."
+  }
+ },
+ "rain": {
+  "badge": "Provisional",
+  "note": "Provisional: this stage waits for the co-author's review.",
+  "collector": "Rain collector",
+  "not_loaded_label": "Site data not loaded.",
+  "not_loaded": "The site data are not loaded yet. When they are, this stage shows one year of nitrate in rain at a Florida monitoring site beside the lightning strikes counted near it, month by month.",
+  "card_title": "What published studies found",
+  "card": [
+   "Across the contiguous United States in July 2016, lightning supplied about {wet_deposition_share} of the oxidized nitrogen that rain and snow brought down.",
+   "In the eastern United States in summer 2006, adding lightning to a model raised its wet deposition of oxidized nitrogen by {wet_deposition_increase}.",
+   "Models that leave lightning out predict up to {model_low_bias_without_lightning} too little nitrate in summer rain at the network's sites."
+  ],
+  "skipped": "This task needs the site data, which are not loaded yet. It is skipped and does not hold you back.",
+  "described": "A rain collector standing in an open field, not to scale. Rain falls into it.",
+  "trajectories": {
+   "needs": "trajectories",
+   "not_loaded_label": "Paths of air not loaded.",
+   "not_loaded": "The paths of the air that arrived at the rain site are not loaded yet. When they are, a map here shows them over the lightning counted near the site that week.",
+   "map_title": "Backward paths of the air arriving at the rain site",
+   "path_label": "Path [[i]]: arrives [[h]] above ground",
+   "map_said": "[[n]] paths arrive at [[site]] on [[time]] UTC, traced back [[hours]]. Yellow squares mark lightning counted in the week from [[start]] to [[end]], in squares [[size]] on a side.",
+   "no_lightning": "The lightning counts for the week are not loaded, so the map shows the paths alone.",
+   "caveat": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one.",
+   "skipped": "This task needs the paths of air and the week's lightning counts, which are not loaded yet. It is skipped and does not hold you back."
+  }
+ },
+ "summary": {
+  "bars_title": "Three ways to fix nitrogen, each year",
+  "bars_x": "Nitrogen fixed (Tg N/year)",
+  "bars": [
+   { "key": "global_from_flash_rate", "label": "Lightning", "range": ["global_lightning_N_low", "global_lightning_N_high"] },
+   { "key": "fixation_microbes_natural", "label": "Microbes on land and in the sea" },
+   { "key": "fixation_human", "label": "Human activity, mostly fertilizer" }
+  ],
+  "range_said": "published range {global_lightning_N_low} to {global_lightning_N_high}",
+  "described": "The storm again, calm now."
+ },
+ "about": {
+  "heading": "About this tool",
+  "intro": "{title} follows one lightning flash from a Florida thunderstorm to nitrate in rain. The amounts of NO in stages 2 and 3 are calculated by a small model of hot air while you watch; they are not drawn by hand. The scenes are not to scale.",
+  "model_heading": "What the model leaves out",
+  "model_limits": [
+   "The pressure stays at 1 atm.",
+   "The air is one well-mixed parcel. It does not mix with the cold air around the channel.",
+   "Three reactions only.",
+   "Air is simplified to nitrogen ({air_model_N2}) and oxygen ({air_model_O2}).",
+   "Charged particles are left out."
+  ],
+  "reactions_heading": "The three reactions",
+  "privacy_heading": "Your privacy",
+  "privacy": "This tool collects nothing. It sends nothing over the network after it has loaded. It keeps two things in this browser only: your settings (graphics and Reduce flashes) and which stages you have finished in each course. It stores no names, answers or scores.",
+  "sources_heading": "Sources",
+  "sources_note": "Every value in the tool comes from the sources below. Press a value anywhere in the tool to see its own source.",
+  "prelab": "The pre-game review for this course",
+  "licenses": "Code under the MIT license; text and data under CC BY 4.0. three.js and three-stdlib are used under the MIT license.",
+  "trajectories_heading": "Paths of air",
+  "trajectories_ack": "The authors gratefully acknowledge the NOAA Air Resources Laboratory (ARL) for the provision of the HYSPLIT transport and dispersion model and/or READY website (https://www.ready.noaa.gov) used in this publication.",
+  "trajectories_cite": [
+   "Stein et al., Bull. Amer. Meteor. Soc. 96, 2059 (2015)",
+   "Rolph et al., Environ. Model. Softw. 95, 210 (2017)"
+  ]
+ },
+ "code": {
+  "heading": "Completion code",
+  "offer": "You have finished all six stages and the summary. Type your username to make your completion code, worth [[points]] points of extra credit.",
+  "username": "Your username",
+  "make": "Make my code",
+  "result": "Your completion code",
+  "enter": "Enter this code where your instructor tells you to. Your username was used on this device to make the code; it is not stored and not sent.",
+  "not_registered": "This tool's codes are not yet registered with your instructor. Keep your code, and check with your instructor before you count on the points.",
+  "not_yet": "Finish all six stages and the summary to get your completion code."
+ },
+ "summary_note": "Stages finished: [[done]] of [[all]].",
+ "sound": {
+  "label": "Sound",
+  "unavailable": "This browser cannot play sound. Nothing in the tool depends on hearing it.",
+  "on_said": "Sound is on. Thunder follows each flash.",
+  "off_said": "Sound is off.",
+  "volume": 0.5,
+  "seconds": 4,
+  "delay_cg": 1.4,
+  "delay_ic": 2.4
+ },
+ "numbers": {
+  "title": "Values for this task",
+  "intro": "Each value the current task needs, with its unit. Press a value to see where it comes from.",
+  "none": "This task needs no values beyond the ones in its question.",
+  "done": "Every task of this stage is finished.",
+  "labels": {
+   "K_298": "K of N2 + O2 <=> 2 NO at 298 K",
+   "atmosphere": "One standard atmosphere",
+   "avogadro": "Avogadro constant",
+   "dH_table": "dH of N2 + O2 -> 2 NO at 298 K",
+   "dHf_NO_table": "Standard enthalpy of formation of NO(g)",
+   "dS_table": "dS of N2 + O2 -> 2 NO at 298 K",
+   "flash_energy_low": "Energy of one flash, low estimate",
+   "frozen_x_NO": "Share of the heated air left as NO (stage 3, lightning's cooling rate)",
+   "gas_constant": "Gas constant, R",
+   "global_flash_rate": "Lightning flashes on the whole Earth",
+   "heated_air_per_flash": "Air that one flash must heat",
+   "molar_mass_N": "Molar mass of N",
+   "molar_mass_NO": "Molar mass of NO",
+   "no_per_flash": "NO made by one flash",
+   "seconds_per_year": "Seconds in one year",
+   "yield_per_joule": "NO made per joule by laboratory sparks"
+  }
+ },
+ "answer": {
+  "label": "Your answer",
+  "check": "Check",
+  "no_unit": "no unit: a pure number",
+  "unreadable": "That could not be read as a number. Type it as, for example, 1500, 1,500, 1.5e3 or 1.5 × 10^3. This does not count as a try.",
+  "wrong_unit": "Give the answer in [[unit]]. This does not count as a try.",
+  "worked": "Worked answer",
+  "the_answer": "The answer is [[a]]."
+ },
+ "review": {
+  "mark": "†",
+  "says": "Still to verify",
+  "statuses": { "to-verify": "not yet checked against a source", "draft": "a placeholder" }
+ }
+}

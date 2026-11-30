@@ -11,7 +11,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createModel } from '../src/model.js';
+import { esc, plain, quantity, typeset } from '../src/format.js';
+import { used, token, text, cls, block } from './prelab-blocks.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
@@ -22,148 +23,9 @@ const MODES = Object.keys(config.modes);
 const PREVIEW = process.argv.includes('--preview');
 const TOOL_HREF = '../';
 
-// ---------- numbers and units ----------
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const minus = s => String(s).replace('-', '−');
-const plain = (v, max = 6) => Number(v).toLocaleString('en-US', { maximumFractionDigits: max });
+// Numbers and units are printed by src/format.js, which the tool shares, so that both print values alike.
 
-function number(v, u) {                       // a value, with its uncertainty if it has one
-	const a = Math.abs(v);
-	if (v !== 0 && (a >= 1e8 || a < 1e-3)) {
-		const e = Math.floor(Math.log10(a)), m = Number((v / 10 ** e).toPrecision(4));
-		const ten = '10<sup>' + minus(e) + '</sup>';
-		return u == null ? m + ' × ' + ten : '(' + m + ' ± ' + Number((u / 10 ** e).toPrecision(3)) + ') × ' + ten;
-	}
-	return u == null ? plain(v) : plain(v) + ' ± ' + plain(u);
-}
-
-function unit(u) {
-	return esc(u).replace('1/mol', 'mol<sup>−1</sup>').replace('(mol K)', '(mol·K)').replace(/\^(-?\d+)/g, (_, n) => '<sup>' + minus(n) + '</sup>');
-}
-
-function quantity(c) {                        // value and unit of one entry of constants.json
-	const n = number(c.value, c.uncertainty), u = c.unit || '';
-	if (u === 'pH') return 'pH ' + n;
-	if (u === '%') return n + '%';
-	if (u.startsWith('% ')) return n + unit(u);
-	return u ? n + ' ' + unit(u) : n;
-}
-
-// ---------- text ----------
-const used = [];                              // constants used on the page, in order of first use
-function token(name) {
-	if (name === 'title') return esc(config.title);
-	if (name === 'prelab_minutes' || name === 'run_minutes') return String(config[name]);
-	if (name === 'max_flashes') return String(config.flash_safety.max_flashes_per_second);
-	if (name === 'points') return MODES.map(m => `<span class="only m-${m}">${config.modes[m].extra_credit_points}</span>`).join('');
-	if (name === 'peak_temperature') {
-		const p = cooling.peak_temperature;
-		return plain(p.low.value) + ' ' + p.low.unit + ' to ' + plain(p.high.value) + ' ' + p.high.unit;
-	}
-	const c = constants[name];
-	if (!c) throw new Error('unknown token {' + name + '}');
-	if (!used.includes(name)) used.push(name);
-	const waits = c.status === 'to-verify' || c.status === 'draft';
-	return `<span class="v"${waits ? ' data-s="' + c.status + '"' : ''}>${quantity(c)}</span>`;
-}
-
-function typeset(s) {                         // plain typing to proper symbols; see _about.marks in prelab.json
-	return esc(s)
-		.replace(/&lt;=&gt;/g, '⇌').replace(/-&gt;/g, '→')
-		.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-		.replace(/\bP_(NO|N2|O2)\b/g, '<i>P</i><sub>$1</sub>')
-		.replace(/\bNO3-/g, 'NO<sub>3</sub><sup>−</sup>').replace(/\bNH4\+/g, 'NH<sub>4</sub><sup>+</sup>').replace(/\bH\+/g, 'H<sup>+</sup>')
-		.replace(/\bHNO3\b/g, 'HNO<sub>3</sub>').replace(/\bNO2\b/g, 'NO<sub>2</sub>').replace(/\bNOx\b/g, 'NO<sub><i>x</i></sub>')
-		.replace(/\bN2\b/g, 'N<sub>2</sub>').replace(/\bO2\b/g, 'O<sub>2</sub>').replace(/\bO3\b/g, 'O<sub>3</sub>')
-		.replace(/\^(-?\d+)/g, (_, n) => '<sup>' + minus(n) + '</sup>')
-		.replace(/\bd([GHS])\b/g, 'Δ<i>$1</i>')
-		.replace(/\(mol K\)/g, '(mol·K)')
-		.replace(/(^|[\s(=])-(?=[\dA-Za-zΔ(])/g, '$1−').replace(/ - /g, ' − ')
-		.replace(/ x /g, ' × ');
-}
-
-function text(s, extra = {}) {                // tokens resolved, the rest typeset
-	return String(s).split(/(\{[A-Za-z0-9_]+\})/).map(part => {
-		const m = /^\{([A-Za-z0-9_]+)\}$/.exec(part);
-		if (!m) return typeset(part);
-		return m[1] in extra ? esc(extra[m[1]]) : token(m[1]);
-	}).join('');
-}
-
-const only = modes => (modes && modes.length < MODES.length ? ' only ' + modes.map(m => 'm-' + m).join(' ') : '');
-const cls = (base, modes) => { const c = (base + only(modes)).trim(); return c ? ` class="${c}"` : ''; };
-
-// ---------- tables filled from data ----------
-const fixed = (v, d) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const percent = v => (v < 0.001 ? (v === 0 ? '0%' : 'less than 0.001%') : fixed(v, v < 0.1 ? 3 : v < 10 ? 2 : 1) + '%');
-function duration(s) {
-	if (s < 1) return Number((s * 1000).toPrecision(2)) + ' ms';
-	if (s < 120) return Number(s.toPrecision(2)) + ' s';
-	return Number((s / 3600).toPrecision(2)) + ' h';
-}
-function tableRows(t) {
-	if (t.from === 'reference.equilibrium') {
-		return t.rows_at_K.map(T => {
-			const r = ref.equilibrium.rows.find(x => x.T === T);
-			return [plain(T) + ' K', percent(100 * r.NO), percent(100 * r.O), percent(100 * r.N)];
-		});
-	}
-	if (t.from === 'reference.relaxation') return ref.relaxation.rows.map(r => [plain(r.T) + ' K', duration(r.t90)]);
-	if (t.from === 'cooling.nodes') {
-		return cooling.nodes.filter(n => !t.only_status || n.status === t.only_status)
-			.map(n => [plain(n.t.value * 1000) + ' ms', plain(n.T.value) + ' ' + n.T.unit]);
-	}
-	throw new Error('unknown table source ' + t.from);
-}
-
-// ---------- figures ----------
-const model = createModel({ thermo, kinetics, cooling });
-function figure(f) {
-	let inner = '';
-	if (f.id === 'bonds') {
-		inner = '<div class="fig">' + f.cells.map(c => `<div class="cell"><span class="big">${esc(c.label)}</span><span class="cap">${token(c.value)}</span></div>`).join('') + '</div>';
-	} else if (f.id === 'chain') {
-		inner = '<div class="fig">' + f.labels.map((n, i) => `<div class="cell"><span class="big">${typeset(n)}</span></div>` +
-			(fate.steps[i] ? `<div class="arrow"><span><b>→</b>${esc(fate.steps[i].timescale.display)}</span></div>` : '')).join('') + '</div>';
-	} else if (f.id === 'liter') {
-		inner = '<div class="fig"><svg viewBox="0 0 420 150" role="img" aria-label="' + esc(f.labels.alt) + '">' +
-			'<polygon points="60,110 260,110 360,60 160,60" fill="#cfe0f2" stroke="#1a1d22" stroke-width="2"/>' +
-			'<polygon points="60,110 260,110 260,118 60,118" fill="#9fbfe0" stroke="#1a1d22" stroke-width="2"/>' +
-			'<polygon points="260,110 360,60 360,68 260,118" fill="#86abd2" stroke="#1a1d22" stroke-width="2"/>' +
-			'<g font-family="ui-monospace, Consolas, monospace" font-size="14" fill="#1a1d22"><text x="160" y="138" text-anchor="middle">' + esc(f.labels.side) + '</text>' +
-			'<text x="330" y="104">' + esc(f.labels.side) + '</text><text x="24" y="118" text-anchor="middle">' + esc(f.labels.depth) + '</text><text x="210" y="40" text-anchor="middle">' + esc(f.labels.volume) + '</text></g></svg></div>';
-	} else return '';
-	return `<figure>${inner}<figcaption>${text(f.caption)}</figcaption></figure>`;
-}
-
-// ---------- blocks ----------
-function block(b) {
-	if (b.p) return `<p${cls('', b.modes)}>${text(b.p)}</p>`;
-	if (b.note) return `<p${cls('aside', b.modes)}>${text(b.note)}</p>`;
-	if (b.equation) {
-		const words = /[a-z]{4,}/.test(b.equation);
-		return `<p${cls('eq' + (words ? ' words' : ''), b.modes)} role="math" aria-label="${esc(b.say || b.equation)}">${text(b.equation)}</p>`;
-	}
-	if (b.table) {
-		const t = b.table;
-		return `<div${cls('tablewrap', b.modes)}><table><caption>${text(t.caption)}</caption><thead><tr>${t.columns.map(c => `<th scope="col">${text(c)}</th>`).join('')}</tr></thead>` +
-			`<tbody>${tableRows(t).map(r => `<tr>${r.map((c, i) => `<td${i ? '' : ' class="n"'}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-	}
-	if (b.equations_from === 'fate.steps') {
-		return `<ul${cls('eqs', b.modes)}>${fate.steps.map(s => `<li><span>${typeset(s.equation)}</span><small>${esc(s.timescale.display)}</small></li>`).join('')}</ul>`;
-	}
-	if (b.equations_from === 'kinetics.reactions') {
-		return `<ul${cls('eqs', b.modes)}>${kinetics.reactions.map(r => `<li><span>${typeset(r.equation)}</span></li>`).join('')}</ul>`;
-	}
-	if (b.figure) return figure(b.figure);
-	if (b.example) {
-		const e = b.example;
-		let extra = '';
-		if (e.id === 'e2_K3000' && e.show_model_value) extra = `<li>The tool's model gives <i>K</i> = ${Number(model.K_no(3000).toPrecision(3))} at 3,000 K.</li>`;
-		return `<div${cls('worked', e.modes)}><h4>Worked example · ${text(e.title)}</h4><ol>${e.steps.map(s => `<li>${text(s)}</li>`).join('')}${extra}</ol></div>`;
-	}
-	throw new Error('unknown block ' + JSON.stringify(b).slice(0, 80));
-}
+// Text, tables, figures and reading blocks are rendered by tools/prelab-blocks.mjs, shared with the paper copy.
 
 // ---------- the page ----------
 const page = pre.page, books = pre.textbooks;

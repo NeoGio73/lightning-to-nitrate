@@ -1,0 +1,46 @@
+# Runs every check on each push and pull request. Nothing is deployed: this workflow builds and tests only.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Data and model checks (standard library only)
+        run: python3 tools/check.py
+      - name: The JavaScript model against the reference values
+        run: node test/model.mjs
+      - name: How typed answers are read
+        run: node test/answer.mjs
+      - name: The trajectory maps with the parser's format test
+        run: node test/trajectories.mjs
+      - name: Build the tool, the pre-game page, the paper copy and REVIEW.md's appendix
+        run: npm run build
+      - name: The committed pre-game page, paper copy and REVIEW.md appendix are up to date
+        run: git diff --exit-code prelab/index.html print.html REVIEW.md
+      - name: The paper copy
+        run: node test/print.mjs
+      - name: The pre-game page in a browser
+        run: node test/prelab.mjs
+      - name: The flash limit
+        run: node test/flash.mjs
+      - name: The tool in a browser, all four modes, by keyboard
+        run: node test/tool.mjs

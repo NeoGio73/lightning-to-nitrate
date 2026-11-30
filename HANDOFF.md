@@ -1,7 +1,7 @@
 # HANDOFF: Lightning to Nitrate (working title)
 
 Build brief for an unattended build. Read all of it before writing code.
-Owner: John Picione. Date of this handoff: 2026-11-30. Revised the same day: section 7 is now a pre-game page in the style of the owner's newest tools. Its content (`data/prelab.json`), its template, its builder and its browser test are in this package, and a first version of the page is already built.
+Owner: John Picione. Date of this handoff: 2026-11-30. Revised the same day: section 7 is now a pre-game page in the style of the owner's newest tools. Its content (`data/prelab.json`), its template, its builder and its browser test are in this package, and a first version of the page is already built. Revised again the same day at the request of the environmental chemist who co-authors the project: stages 5 and 6 can show real air trajectories (HYSPLIT, from NOAA's READY website) that a person supplies in `data/trajectories/`. The tool still runs no wind model of its own.
 
 ## 1. What you are building
 
@@ -62,6 +62,8 @@ Two people will mark corrections on paper after this build: the owner, and an en
 | `data/prelab.json` | The pre-game page: cover, stage map, six sections (each a reading, one explorer and an "In the tool" line), "Before you start", 16 self-check questions, sources |
 | `data/config.json` | The title, the four modes with points and completion-code settings, feature switches, the flash limit |
 | `data/rain/README.md` | How to fetch the real rain and lightning data for stage 6. The folder is otherwise empty on purpose |
+| `data/trajectories/README.md` | Where real HYSPLIT trajectory endpoint files for stages 5 and 6 go, how they are named and who makes them. The folder is otherwise empty on purpose |
+| `tools/trajectories.py` | Reads the trajectory endpoint files and writes `data/trajectories/summary.json`. Standard library only |
 | `tools/chem.py` | The chemistry model in plain Python, the reference for the browser's model |
 | `src/model.js` | The same model in JavaScript, already written and tested. Section 4 |
 | `test/model.mjs` | The test that holds `src/model.js` to `reference.json` |
@@ -112,8 +114,12 @@ Each stage is a beat. The panel shows the stage's `say` sentences one at a time,
 3. **The cool-down.** The parcel starts at 4,000 K and cools along the curve. A plot with a logarithmic time axis shows temperature (right axis) and two NO lines (left axis): "equilibrium allows" and "actually present". A cooling-rate control offers the nine choices in `cooling.json`, labeled in words and numbers ("lightning", "10 times slower", and so on). When the run ends, state the NO left as a percentage. In `genchem2`, also state the temperature at which equilibrium would give the same amount.
 4. **Per flash.** In `genchem1` and `genchem2`, two cards side by side. *Energy route:* a flash-energy slider between `flash_energy_low` and `flash_energy_high` gives moles of NO from `yield_per_joule`. *Heated-air route:* the NO fraction from stage 3 times an amount of heated air the student sets. Behind both, a band shows `no_per_flash` with its uncertainty and the two satellite values. In `nonmajors` and `intro`, show one card instead: what a flash makes, from `no_per_flash`, `no_mass_per_flash` and `n_mass_per_flash`, with the same band. In every mode, one line then scales a flash to the world total with `global_flash_rate`, against the published range.
 5. **From NO to nitrate.** The view rises above the cloud and drifts downwind. A clock runs in hours. NO becomes NO₂, then HNO₃, then H⁺ and NO₃⁻ in cloud droplets, with each equation from `fate.json` shown as it happens. A lifetime control runs between `nox_lifetime.low` and `nox_lifetime.high`. A "Make it rain" button brings down whatever has become nitric acid by then and reports the fraction. Show a visible "Provisional" badge on this stage until `fate.json` says otherwise.
+   **Trajectories** (`features.trajectories` in `data/config.json`). When real forward trajectories are loaded (`data/trajectories/summary.json`, see section 6a), the air follows the real forward path on a map, one line for each starting height, and the clock in hours moves the parcel along each line while the NOₓ left is shown. When they are not loaded, keep the plain drift and label it as an illustration, not a real path. Either way the 3D drift itself is an illustration.
 6. **The rain gauge.** A rain collector at the site named in `data/rain/summary.json`. One chart: nitrate deposited each month as bars, strikes each month as a line, each against its own labeled axis, with a text table of the same values under it. Beside it, a card states the published answer from `constants.json` (`wet_deposition_share`, `wet_deposition_increase`, `model_low_bias_without_lightning`). Tasks marked `"needs": "rain_data"` take their options and answer from `summary.json`.
    **If the real data could not be fetched** (`features.rain_data` is false): show the collector, the card with the published answer and a plain note that the site data are not loaded yet, and skip the tasks that need them. Never show invented or sample data. Follow `data/rain/README.md`.
+   **Trajectories.** When real backward trajectories are loaded, a map shows the backward paths arriving at the rain site for the chosen week, over that week's lightning counts, with a task that asks whether the air passed over lightning and a sentence saying that a path crossing lightning suggests a link and does not prove one. When they are not loaded, say so plainly. Tasks marked `"needs": "trajectories"` are skipped while they are not loaded, and do not hold back the completion code.
+
+6a. **Trajectories.** The tool runs no model of transport by wind. It shows real trajectories that a person supplies: HYSPLIT trajectory endpoint files (plain text, usually named `tdump`), made on NOAA's READY website with settings the environmental chemist chooses, saved unchanged in `data/trajectories/` as `forward_<yyyymmdd>_<place>.tdump` and `backward_<site>_<yyyymmdd>.tdump`. Do not run trajectories yourself, even if you can reach the site: the settings are hers. `tools/trajectories.py` (standard library only) reads the files (format: https://www.ready.noaa.gov/hypub/trajinfo.html) and writes `data/trajectories/summary.json`: for each path its direction, start time, start place, start height, weather data, and its points (time, age in h, latitude, longitude, height in m above ground). `features.trajectories` in `data/config.json` stays false until real files are there, and `tools/check.py` fails if the folder holds anything but `README.md` while it is false. Never put invented or sample trajectories in `data/`. A made-up file to test the parser may live in `test/fixtures/`, clearly named as a format test, and is never shown in the tool. Every sentence and task about trajectories goes in the data files, marked to need trajectories, and stays provisional like the rest of stages 5 and 6. Her open choices (the storm, the starting heights, the hours, the rain week, the weather data) are listed in `questions_for_the_reviewer` in `data/fate.json`.
 7. **Summary.** The three routes of nitrogen fixation as three bars from `constants.json`, the closing task, and a line tying a flash to a car engine: both make NO by heating air.
 
 Task types are described at the top of `stages.json`. Shuffle the options of each choice task and the items of each order task when shown. Number tasks accept the answer in the unit shown, with ordinary or scientific notation, within the task's tolerance.
@@ -190,6 +196,7 @@ Write `REVIEW.md` listing every `to-verify` and `draft` item (`python3 tools/che
 - `licenses/`: third-party license texts (three.js, KaTeX, fonts, and the lightning geometry if copied).
 - The About box credits the sources named in the data files, states the model's limits, and states that the tool collects no data.
 - When rain data are present, the About box and `README.md` carry the acknowledgment the National Atmospheric Deposition Program asks for, and name NOAA's National Centers for Environmental Information as the source of the lightning counts.
+- When trajectories are loaded, the About box and `README.md` carry the acknowledgment NOAA's Air Resources Laboratory asks for, and cite Stein et al., Bull. Amer. Meteor. Soc. 96, 2059 (2015) and Rolph et al., Environ. Model. Softw. 95, 210 (2017).
 
 ## 11. Order of work
 
@@ -199,7 +206,7 @@ Finish each level completely before starting the next.
 - **P2. The other three modes.** Their tasks, the Numbers tab, a check of the pre-game page in those modes against the finished tool, `print.html`, `REVIEW.md`, review marks, `README.md` with the four mode links, the four pre-game links and an embed snippet for a course page.
 - **P3. Polish.** Sound (thunder, off by default), tuning of the three graphics tiers, a reduced-motion pass, the storm scene's look.
 
-Out of scope for this build: ozone made by corona discharge, ozone made from NOₓ, hydroxyl chemistry, ice-crystal effects, any model of transport by wind, a Unity version, any change to the science values.
+Out of scope for this build: ozone made by corona discharge, ozone made from NOₓ, hydroxyl chemistry, ice-crystal effects, a Unity version, any change to the science values.
 
 ## 12. Done means
 
@@ -211,6 +218,7 @@ Out of scope for this build: ozone made by corona discharge, ozone made from NO�
 - A wrong answer never traps the student.
 - The flash limit holds at every graphics setting, and "Reduce flashes" removes every flash.
 - Stage 6 shows real data, or says plainly that the data are not loaded. `data/rain/` holds real snapshot files or only its README.
+- Stages 5 and 6 show real trajectories, or keep the drift labeled as an illustration and say plainly that the paths are not loaded. `data/trajectories/` holds real endpoint files and their summary, or only its README.
 - The pre-game page works in each mode, on a phone and in print, with one explorer in each of its six sections, and with every explorer and the self-check usable by keyboard. Every explorer shows each of its known answers.
 - A completion code appears only after a mode is finished, and matches what `certCode` gives for the same inputs.
 - `print.html` prints cleanly in black and white, with stages 5 and 6 first.

@@ -70,6 +70,11 @@
   "Is a single first-order lifetime an acceptable picture at this level, and is 3 h the right default?",
   "What fraction of lightning NOx should the tool say reaches the ground as nitrate, and over what distance?",
   "Should the night-time route (NO2 + O3 -> NO3, then N2O5 and water) be named?",
-  "How should release height (in-cloud against cloud-to-ground flashes) change the lifetime?"
+  "How should release height (in-cloud against cloud-to-ground flashes) change the lifetime?",
+  "Trajectories: which storm should the forward paths start from (date, time and place)?",
+  "Trajectories: which starting heights, one line for each on the map?",
+  "Trajectories: how many hours should the forward and the backward paths run?",
+  "Trajectories: which rain week at the rain site should the backward paths arrive in?",
+  "Trajectories: which weather data should HYSPLIT use (for example GDAS, NAM or HRRR)?"
  ]
 }

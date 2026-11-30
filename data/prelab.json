@@ -1020,11 +1020,11 @@
    {
     "id": "controls",
     "title": "Controls",
-    "note_for_build": "Correct this table to match what was built. It is not science text.",
+    "note_for_build": "Corrected during the build to match the tool as built (levels P1 to P3). It is not science text.",
     "rows": [
      [
       "Tab, Shift + Tab",
-      "Move between buttons, sliders and answers"
+      "Move between buttons, sliders, tabs and answers"
      ],
      [
       "Enter or Space",
@@ -1032,15 +1032,19 @@
      ],
      [
       "Left and right arrows",
-      "Move a slider one step (Page Up and Page Down take bigger steps)"
+      "Move a slider one step (Page Up and Page Down take bigger steps); switch between the panel's tabs: Stage, Task, Plot, and Numbers in the three calculating courses"
+     ],
+     [
+      "Esc",
+      "Close the About box, or the note that shows where a value comes from"
      ],
      [
       "Mouse or finger",
-      "Drag in the 3D view to look around; drag a slider; tap a button"
+      "Drag in the 3D view to look around; drag a slider; tap a button; tap a value to see where it comes from"
      ],
      [
       "Top bar",
-      "Stage picker, Sound, Graphics, Reduce flashes, About"
+      "Stage picker, Graphics, Sound, Reduce flashes, About"
      ]
     ]
    },

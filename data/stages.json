@@ -11,7 +11,8 @@
   "rule": "A wrong answer gives the hint if there is one and another try. After three tries, show 'why' (and 'worked' for a number task) and let the student go on.",
   "status_of_text": "Prompts and explanations for mode nonmajors were written for this brief and have not been read by the owner. Those for the other three modes are drafts.",
   "provisional": "Stages marked provisional (5 and 6) belong to the environmental chemist who co-authors the project. Build them so that every value and sentence can change without touching code.",
-  "say": "Each stage's 'say' list is shown one sentence at a time. A plain string is shown in every mode; an object with 'text' and 'modes' is shown only in the modes it names."
+  "say": "Each stage's 'say' list is shown one sentence at a time. A plain string is shown in every mode; an object with 'text' and 'modes' is shown only in the modes it names.",
+  "needs": "A task or a 'say' entry with 'needs' is used only when those data are loaded: 'rain_data' (data/rain, features.rain_data) or 'trajectories' (data/trajectories, features.trajectories). Otherwise it is skipped and does not hold back the completion code. Everything that needs trajectories was added during the build at the request of the environmental chemist, and is provisional with the rest of stages 5 and 6."
  },
  "stages": [
   {
@@ -633,7 +634,11 @@
     "NO meets ozone and becomes NO2 within minutes.",
     "NO2 becomes nitric acid, HNO3, over hours to days.",
     "Nitric acid dissolves in cloud water as H+ and NO3-, the nitrate ion.",
-    "Most of this happens high in the air, far downwind of the storm."
+    "Most of this happens high in the air, far downwind of the storm.",
+    {
+     "text": "The lines on the map are real paths of air from a Florida storm, worked out from weather data by NOAA's HYSPLIT model. The clock moves the air along them.",
+     "needs": "trajectories"
+    }
    ],
    "tasks": {
     "nonmajors": [
@@ -656,7 +661,7 @@
       "options": [
        "Lowers it: the rain becomes more acidic",
        "Raises it: the rain becomes more basic",
-       "Leaves it at exactly 7",
+       "Leaves it at exactly pH 7",
        "Removes the water"
       ],
       "answer": 0,
@@ -710,8 +715,8 @@
       "options": [
        "Lowers it",
        "Raises it",
-       "Leaves it at 7",
-       "Makes it 14"
+       "Leaves it at pH 7",
+       "Makes it pH 14"
       ],
       "answer": 0,
       "why": "Nitric acid is a strong acid: it releases H+ completely."
@@ -759,7 +764,11 @@
     "The National Atmospheric Deposition Program has measured the chemistry of rain every week at sites across the country for decades.",
     "Rain nitrate has several sources. Lightning is one; vehicles and power plants are others.",
     "Models that leave lightning out predict up to {model_low_bias_without_lightning} too little nitrate in summer rain.",
-    "In one July that was studied, lightning supplied about {wet_deposition_share} of the nitrate in rain across the United States."
+    "In one July that was studied, lightning supplied about {wet_deposition_share} of the nitrate in rain across the United States.",
+    {
+     "text": "The lines on the map follow the air back from the rain collector through the week the rain fell, over the lightning counted that week.",
+     "needs": "trajectories"
+    }
    ],
    "tasks": {
     "nonmajors": [
@@ -797,6 +806,22 @@
       ],
       "answer": 0,
       "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     },
+     {
+      "id": "s6_crossed",
+      "type": "choice",
+      "needs": [
+       "trajectories",
+       "rain_data"
+      ],
+      "prompt": "Follow the lines back from the rain collector. In the week this rain fell, did the air pass over lightning on its way?",
+      "options": [
+       "Yes: at least one path crosses a square where lightning was counted",
+       "No: no path crosses a square where lightning was counted",
+       "The map cannot show this"
+      ],
+      "answer_from": "data/trajectories/summary.json and data/rain/summary.json (rain_week.tiles): 0 if any backward path passes through a tile with lightning that week, else 1",
+      "why": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one: the path is calculated from weather data, the NO takes hours to become nitric acid, and vehicles and power plants add nitrate too."
      }
     ],
     "intro": [
@@ -834,6 +859,22 @@
       ],
       "answer": 0,
       "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     },
+     {
+      "id": "s6_crossed",
+      "type": "choice",
+      "needs": [
+       "trajectories",
+       "rain_data"
+      ],
+      "prompt": "Follow the lines back from the rain collector. In the week this rain fell, did the air pass over lightning on its way?",
+      "options": [
+       "Yes: at least one path crosses a square where lightning was counted",
+       "No: no path crosses a square where lightning was counted",
+       "The map cannot show this"
+      ],
+      "answer_from": "data/trajectories/summary.json and data/rain/summary.json (rain_week.tiles): 0 if any backward path passes through a tile with lightning that week, else 1",
+      "why": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one: the path is calculated from weather data, the NO takes hours to become nitric acid, and vehicles and power plants add nitrate too."
      }
     ],
     "genchem1": [
@@ -871,6 +912,22 @@
       ],
       "answer": 0,
       "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     },
+     {
+      "id": "s6_crossed",
+      "type": "choice",
+      "needs": [
+       "trajectories",
+       "rain_data"
+      ],
+      "prompt": "Follow the lines back from the rain collector. In the week this rain fell, did the air pass over lightning on its way?",
+      "options": [
+       "Yes: at least one path crosses a square where lightning was counted",
+       "No: no path crosses a square where lightning was counted",
+       "The map cannot show this"
+      ],
+      "answer_from": "data/trajectories/summary.json and data/rain/summary.json (rain_week.tiles): 0 if any backward path passes through a tile with lightning that week, else 1",
+      "why": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one: the path is calculated from weather data, the NO takes hours to become nitric acid, and vehicles and power plants add nitrate too."
      }
     ],
     "genchem2": [
@@ -908,6 +965,22 @@
       ],
       "answer": 0,
       "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     },
+     {
+      "id": "s6_crossed",
+      "type": "choice",
+      "needs": [
+       "trajectories",
+       "rain_data"
+      ],
+      "prompt": "Follow the lines back from the rain collector. In the week this rain fell, did the air pass over lightning on its way?",
+      "options": [
+       "Yes: at least one path crosses a square where lightning was counted",
+       "No: no path crosses a square where lightning was counted",
+       "The map cannot show this"
+      ],
+      "answer_from": "data/trajectories/summary.json and data/rain/summary.json (rain_week.tiles): 0 if any backward path passes through a tile with lightning that week, else 1",
+      "why": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one: the path is calculated from weather data, the NO takes hours to become nitric acid, and vehicles and power plants add nitrate too."
      }
     ]
    }

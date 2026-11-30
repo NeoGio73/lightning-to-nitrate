@@ -47,3 +47,16 @@ count; the four seasons (Dec-Feb, Mar-May, Jun-Aug, Sep-Nov) with the same quant
 `peak_nitrate_season`; `peak_lightning_season`; a one-sentence `season_note` built from those
 values; the site name, coordinates and year; and `retrieved`, the date of download.
 Weeks that NADP flags as invalid are left out and counted in a `weeks_left_out` field.
+
+## 4. The rain week's lightning (for the trajectory map in stage 6)
+
+Added at the request of the environmental chemist, for the backward trajectories in
+`data/trajectories/` (see its README). Only needed when trajectories are loaded.
+
+- From the same yearly lightning file, keep the tiles inside the box that the backward paths
+  cover, for the seven days of the rain week she chooses (NADP weeks run Tuesday to Tuesday).
+- Save them as `lightning_<site>_<yyyymmdd>_week_tiles.csv`, the date being the last day of the
+  week, with columns `lat,lon,strikes` (the tile centre and the week's total), and a first comment
+  line naming the source file, the box, the days and the date retrieved.
+- Add to `summary.json` a field `rain_week` with `start`, `end` (dates) and `tiles`, a list of
+  `{ "lat", "lon", "strikes" }` taken from that file, and `tile_size_deg` (0.1 for these files).
