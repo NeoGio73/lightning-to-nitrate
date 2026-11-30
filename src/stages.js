@@ -9,6 +9,7 @@ import { buildRain } from './scenes/rain.js';
 import { text, plainText } from './text.js';
 import { esc, plain, percent, duration, quantity } from './format.js';
 import { linePlot, legend, bars, band, table, PATTERNS } from './plot.js';
+import { trajMap, positionAt, duration as pathHours, latText, lonText } from './trajmap.js';
 
 const SPECIES = ['N2', 'O2', 'NO', 'N', 'O'];
 
@@ -240,6 +241,9 @@ function perFlash(ctx) {
 function fate(ctx) {
 	const w = ctx.tool.fate, F = ctx.fate;
 	const s3d = buildFate(ctx);
+	const T = w.trajectories;
+	const forward = ctx.trajectories ? ctx.trajectories.paths.filter(p => p.direction === 'forward') : [];
+	const clockMax = forward.length ? pathHours(forward) : w.clock_max.value;   // real paths: the clock runs as long as they do
 	const lifeS = { label: w.lifetime_label, min: F.nox_lifetime.low.value, max: F.nox_lifetime.high.value, step: w.lifetime_step, page_step: w.lifetime_step * 6 };
 	let t = 0, running = false, rained = false, lastPlot = 0;
 	const ins = el('div', { class: 'ins fate' });
@@ -253,7 +257,22 @@ function fate(ctx) {
 	const result = el('p', { class: 'result', id: 'fate-result', 'aria-live': 'polite' });
 	const row = el('div', { class: 'row' });
 	row.append(go, reset, rainB);
-	ins.append(clock, row, life.wrap, legendBox, el('p', { class: 'cap' }, esc(w.steps_title)), steps, result);
+	const mapBox = el('div', { class: 'trajbox', id: 'fate-map' });
+	ins.append(clock, row, life.wrap, legendBox, el('p', { class: 'cap' }, esc(w.steps_title)), steps, result, mapBox);
+	if (!forward.length) mapBox.innerHTML = `<p class="notloaded" id="fate-paths-not-loaded">${text(T.not_loaded)}</p>`;
+	const drawMap = () => {
+		if (!forward.length) return;
+		const p0 = forward[0];
+		const m = trajMap({ paths: forward, age: t, title: plainText(T.map_title), pathLabel: (i, p) => text(T.path_label, { i: String(i + 1), h: plain(p.start_height.value) + ' m' }) });
+		const where = forward.map((p, i) => {
+			const q = positionAt(p, t);
+			return q.inside ? text(T.where, { i: String(i + 1), lat: latText(q.lat), lon: lonText(q.lon), h: plain(Math.round(q.height_m)) + ' m' })
+				: text(T.ended, { i: String(i + 1), end: hours(Math.abs(p.points[p.points.length - 1].age_h)) });
+		}).join(' ');
+		mapBox.innerHTML = `<h3>${text(T.map_title)}</h3>${m.svg}${m.legend}` +
+			`<p class="said">${text(T.map_said, { n: String(forward.length), place: esc(p0.start_place), lat: latText(p0.start_lat), lon: lonText(p0.start_lon), time: esc(p0.start_time.replace('T', ' ').replace('Z', '')), t: hours(t), where, left: percent(100 * (1 - share())) })}</p>` +
+			`<p class="muted">${text(T.weather, { data: esc([...new Set(p0.weather_data.map(g => g.model))].join(', ')) })}</p>`;
+	};
 	const tau = () => Number(life.input.value);
 	const share = () => 1 - Math.exp(-t / tau());
 	const shownSteps = new Set();
@@ -265,7 +284,7 @@ function fate(ctx) {
 	};
 	const plotBox = el('div', { class: 'plotbox' });
 	const drawPlot = () => {
-		const max = w.clock_max.value, n = 97;
+		const max = clockMax, n = 97;
 		const ptsL = [], ptsA = [];
 		for (let i = 0; i < n; i++) { const h = max * i / (n - 1), f = 1 - Math.exp(-h / tau()); ptsL.push([h, 100 * (1 - f)]); ptsA.push([h, 100 * f]); }
 		const ser = [{ points: ptsL, color: PATTERNS.NO.color, label: w.line_left }, { points: ptsA, color: '#2c6b3a', dash: '8 4', width: 3, label: w.line_acid }];
@@ -284,30 +303,30 @@ function fate(ctx) {
 		if (c.HNO3 + c.NO3 > 0) showStep(1);
 		if (rained) showStep(2);
 		go.textContent = running ? w.clock_pause : w.clock_start;
-		go.disabled = rained || t >= w.clock_max.value;
+		go.disabled = rained || t >= clockMax;
 		rainB.disabled = rained;
 	};
 	go.addEventListener('click', () => { running = !running; refresh(); });
-	reset.addEventListener('click', () => { t = 0; running = false; rained = false; result.textContent = ''; steps.innerHTML = ''; shownSteps.clear(); refresh(); drawPlot(); });
+	reset.addEventListener('click', () => { t = 0; running = false; rained = false; result.textContent = ''; steps.innerHTML = ''; shownSteps.clear(); refresh(); drawPlot(); drawMap(); });
 	rainB.addEventListener('click', () => {
 		running = false; rained = true;
-		refresh(); drawPlot();
+		refresh(); drawPlot(); drawMap();
 		result.innerHTML = text(w.result, { t: hours(t), tau: hours(tau()), f: percent(100 * share()), rest: percent(100 * (1 - share())) });
 		ctx.rained(share());
 	});
-	life.input.addEventListener('input', () => { refresh(); drawPlot(); });
+	life.input.addEventListener('input', () => { refresh(); drawPlot(); drawMap(); });
 	const update = s3d.update;
 	s3d.update = (dt, tt, nowMs) => {
 		if (running) {
-			t = Math.min(w.clock_max.value, t + dt * w.hours_per_second);
-			if (t >= w.clock_max.value) running = false;
+			t = Math.min(clockMax, t + dt * w.hours_per_second);
+			if (t >= clockMax) running = false;
 			refresh();
-			if (nowMs - lastPlot > 250) { drawPlot(); lastPlot = nowMs; }
+			if (nowMs - lastPlot > 250) { drawPlot(); drawMap(); lastPlot = nowMs; }
 		}
 		update(dt, tt);
 	};
-	refresh(); drawPlot();
-	return { s3d, ins, plot: plotBox, described: w.described, scale: 'none', badge: w.badge, controls: {} };
+	refresh(); drawPlot(); drawMap();
+	return { s3d, ins, plot: plotBox, described: w.described, scale: 'none', badge: w.badge, illustration: w.illustration, controls: {} };
 }
 
 // ------------------------------------------------------------------ stage 6
@@ -316,8 +335,22 @@ function rain(ctx) {
 	const s3d = buildRain(ctx);
 	const ins = el('div', { class: 'ins rain' });
 	const note = ctx.rainData ? '' : `<p class="notloaded" id="rain-not-loaded"><b>${esc(w.not_loaded_label)}</b> ${text(w.not_loaded)}</p>`;
-	ins.innerHTML = note + `<div class="card" id="rain-card"><h3>${text(w.card_title)}</h3><ul>${w.card.map(c => `<li>${text(c)}</li>`).join('')}</ul></div>`;
-	const plotBox = el('div', { class: 'plotbox' }, note || '');
+	const T = w.trajectories;
+	const backward = ctx.trajectories ? ctx.trajectories.paths.filter(p => p.direction === 'backward') : [];
+	let paths = `<div class="trajbox" id="rain-map">`;
+	if (!backward.length) paths += `<p class="notloaded" id="rain-paths-not-loaded"><b>${esc(T.not_loaded_label)}</b> ${text(T.not_loaded)}</p>`;
+	else {
+		const week = ctx.rainData && ctx.rainData.rain_week;
+		const p0 = backward[0];
+		const m = trajMap({ paths: backward, tiles: week ? week.tiles : [], tileSize: week ? week.tile_size_deg : 0, site: { lat: p0.start_lat, lon: p0.start_lon, label: p0.start_place.toUpperCase() },
+			title: plainText(T.map_title), pathLabel: (i, p) => text(T.path_label, { i: String(i + 1), h: plain(p.start_height.value) + ' m' }) });
+		paths += `<h3>${text(T.map_title)}</h3>${m.svg}${m.legend}` +
+			(week ? `<p class="said">${text(T.map_said, { n: String(backward.length), site: esc(p0.start_place.toUpperCase()), time: esc(p0.start_time.replace('T', ' ').replace('Z', '')), hours: hours(pathHours(backward)), start: esc(week.start), end: esc(week.end), size: plain(week.tile_size_deg) + '°' })}</p>` : `<p class="said">${text(T.no_lightning)}</p>`) +
+			`<p class="caveat"><b>${text(T.caveat)}</b></p>`;
+	}
+	paths += '</div>';
+	ins.innerHTML = note + `<div class="card" id="rain-card"><h3>${text(w.card_title)}</h3><ul>${w.card.map(c => `<li>${text(c)}</li>`).join('')}</ul></div>` + paths;
+	const plotBox = el('div', { class: 'plotbox' }, (note || '') + paths);
 	return { s3d, ins, plot: plotBox, described: w.described, scale: 'none', badge: w.badge, controls: {} };
 }
 

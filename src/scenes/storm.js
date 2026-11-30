@@ -8,12 +8,8 @@ import * as THREE from 'three';
 import { basicScene, cumulonimbus, createBolt, flashLevel, glowLevel, FLASH_SECONDS, GLOW_SECONDS, label, disposeScene, COLORS, rng } from './common.js';
 import { esc } from '../format.js';
 
-// A rough outline of Florida (longitude, latitude), for drawing only
-const OUTLINE = [
-	[-87.6, 31.0], [-85.0, 31.0], [-84.9, 30.7], [-82.2, 30.6], [-81.5, 30.7], [-81.3, 29.8], [-80.6, 28.5], [-80.5, 27.8],
-	[-80.0, 26.8], [-80.1, 25.6], [-80.4, 25.2], [-81.1, 25.15], [-81.7, 25.9], [-82.1, 26.6], [-82.65, 27.5], [-82.8, 28.2],
-	[-82.7, 28.9], [-83.4, 29.6], [-84.0, 30.05], [-84.6, 29.95], [-85.4, 29.75], [-86.4, 30.4], [-87.4, 30.35]
-];
+import { OUTLINE } from '../outline.js';
+
 const LON0 = -82, LAT0 = 28, SX = 2, SZ = 2.27;
 const toXZ = ([lon, lat]) => [(lon - LON0) * SX, -(lat - LAT0) * SZ];
 

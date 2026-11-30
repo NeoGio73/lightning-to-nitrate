@@ -6,7 +6,7 @@
 
 import './style.css';
 import { createModel } from './model.js';
-import { constants, config, cooling, fate, stages, summaryStage, thermo, kinetics, tool, reference, rain, MODES } from './data.js';
+import { constants, config, cooling, fate, stages, summaryStage, thermo, kinetics, tool, reference, rain, trajectories, hasAll, MODES } from './data.js';
 import { createEngine, hasWebGL, TIERS, TIER_NAMES } from './engine.js';
 import { createFlashGate } from './flash.js';
 import { BUILDERS } from './stages.js';
@@ -15,6 +15,7 @@ import { text, plainText } from './text.js';
 import { esc, quantity, peakRange, typeset } from './format.js';
 import { certCode } from './code.js';
 import { buildStorm } from './scenes/storm.js';
+import { crossesLightning } from './trajmap.js';
 
 const READY = ['nonmajors'];                 // modes finished in this build
 const STORE_KEY = 'lightning-to-nitrate';
@@ -80,6 +81,7 @@ app.innerHTML = `
 		<div class="view" id="view" role="img" aria-label="">
 			<p class="tag nts" id="nts">${esc(tool.view.not_to_scale)}</p>
 			<p class="tag prov" id="badge" hidden></p>
+			<p class="tag illus" id="illus" hidden></p>
 		</div>
 		<div class="instruments" id="instruments"></div>
 	</div>
@@ -158,7 +160,7 @@ function prefetch() {
 // ------------------------------------------------------------------ context handed to the stages
 function ctx() {
 	return {
-		tool, constants, cooling, fate, config, mode, model, gate, reducedMotion, settings: engine.settings, rainData: rain,
+		tool, constants, cooling, fate, config, mode, model, gate, reducedMotion, settings: engine.settings, rainData: rain, trajectories,
 		reduceFlashes: () => reduceFlashes, announce, freezeOut, prefetch,
 		flashed() {}, cooled() {}, rained() {}
 	};
@@ -223,8 +225,20 @@ function syncProgress() {
 const memory = {};                            // per stage, this visit only: say position and task states
 let current = null;                           // { stage, ctrl }
 
+// A task that takes its answer from loaded data gets it here (s6_crossed: did a backward path cross lightning?)
+function resolve(task) {
+	if (task.id === 's6_crossed' && task.answer == null && hasAll(task.needs)) {
+		const back = trajectories.paths.filter(p => p.direction === 'backward');
+		return { ...task, answer: crossesLightning(back, rain.rain_week.tiles, rain.rain_week.tile_size_deg) ? 0 : 1 };
+	}
+	return task;
+}
 function tasksOf(stage) {
-	return (stage.tasks[mode] || []).map(t => ({ task: t, skipped: t.needs === 'rain_data' && !rain }));
+	return (stage.tasks[mode] || []).map(t => {
+		const task = resolve(t);
+		// skipped while its data are missing, or while the tool cannot yet take its options and answer from them
+		return { task, skipped: !hasAll(t.needs) || (task.type === 'choice' && (!task.options || task.answer == null)) };
+	});
 }
 function stageMemory(id) {
 	if (!memory[id]) memory[id] = { said: 1, tasks: {} };
@@ -256,6 +270,8 @@ function showStage(id, keepTab = false) {
 	$('nts').hidden = ctrl.scale === 'bar';
 	$('badge').hidden = !ctrl.badge;
 	$('badge').textContent = ctrl.badge || '';
+	$('illus').hidden = !ctrl.illustration;
+	$('illus').textContent = ctrl.illustration || '';
 	$('instruments').replaceChildren(ctrl.ins);
 	drawStagePane();
 	drawTaskPane();
@@ -270,7 +286,7 @@ function showStage(id, keepTab = false) {
 
 function drawStagePane() {
 	const { stage, ctrl } = current, mem = stageMemory(stage.id);
-	const say = stage.say.filter(s => typeof s === 'string' || s.modes.includes(mode));
+	const say = stage.say.filter(s => typeof s === 'string' || ((!s.modes || s.modes.includes(mode)) && hasAll(s.needs)));
 	mem.said = Math.min(Math.max(1, mem.said), say.length);
 	const pane = $('pane-stage');
 	const head = stage.id === 'summary' ? esc(stage.title) : `Stage ${stage.number} · ${esc(stage.title)}`;
@@ -304,10 +320,10 @@ function drawTaskPane() {
 	pane.replaceChildren();
 	const list = tasksOf(stage);
 	const live = list.filter(x => !x.skipped);
-	let shown = 0;
-	for (const { task, skipped } of list) {
+	for (const [n, { task, skipped }] of list.entries()) {
 		if (skipped) {
-			pane.appendChild(el('div', { class: 'task skipped', 'data-task': task.id }, `<p class="prompt">${text(task.prompt)}</p><p class="note">${text(tool.rain.skipped)}</p>`));
+			const why = [].concat(task.needs || []).includes('trajectories') ? tool.rain.trajectories.skipped : tool.rain.skipped;
+			pane.appendChild(el('div', { class: 'task skipped', 'data-task': task.id }, `<p class="prompt">${text(task.prompt)}</p><p class="note">${text(why)}</p>`));
 			continue;
 		}
 		const state = mem.tasks[task.id] || (mem.tasks[task.id] = { tries: 0, done: false, right: false });
@@ -319,8 +335,7 @@ function drawTaskPane() {
 		});
 		current.taskViews.push(v);
 		pane.appendChild(v.el);
-		shown++;
-		if (!state.done) break;                // one new task at a time
+		if (!state.done && list.slice(n + 1).some(x => !x.skipped)) break;   // one new task at a time
 	}
 	pane.appendChild(el('div', { class: 'taskfoot', id: 'taskfoot' }));
 	drawTaskFooter();
@@ -446,6 +461,7 @@ function drawAbout() {
 <ul class="eqs">${kinetics.reactions.map(r => `<li>${typeset(r.equation)}</li>`).join('')}</ul>
 <h3>${esc(w.privacy_heading)}</h3><p>${esc(w.privacy)}</p>
 <h3>${esc(w.sources_heading)}</h3><p>${esc(w.sources_note)}</p><ol class="sources">${sourcesList().map(s => `<li>${linkify(s)}</li>`).join('')}</ol>
+${trajectories ? `<h3>${esc(w.trajectories_heading)}</h3><p>${linkify(w.trajectories_ack)}</p><ul>${w.trajectories_cite.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
 <p class="muted">${esc(w.licenses)}</p>
 <p><button type="button" id="about-close">Close</button></p></div>`;
 	$('about-close').addEventListener('click', () => $('about').close());

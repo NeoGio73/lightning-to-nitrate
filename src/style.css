@@ -52,6 +52,12 @@ button, select, input { font: inherit; }
 .view .tag { position: absolute; z-index: 2; margin: 0; padding: 3px 8px; font: 700 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .view .nts { left: 10px; top: 10px; color: #eef2f6; background: rgba(10,14,19,.8); border: 1px solid #7d8da2; }
 .view .prov { right: 10px; top: 10px; color: var(--bolt-ink); background: #fff3c4; border: 1px solid #c9a534; }
+.view .illus { left: 10px; bottom: 10px; color: #eef2f6; background: rgba(10,14,19,.8); border: 1px dashed #c9d2dc; text-transform: none; letter-spacing: .02em; }
+.trajbox { margin-top: 10px; }
+.trajbox h3 { margin: 4px 0; font: 700 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+svg.map { display: block; width: 100%; max-width: 640px; height: auto; font: 11px var(--mono); fill: var(--ink); }
+svg.map .mk { font: 700 12px var(--mono); }
+.caveat { padding: 6px 10px; border-left: 4px solid var(--bolt); background: #fffbe8; }
 .lbl3d { font: 600 12px/1.25 var(--mono); color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; white-space: nowrap; }
 .lbl3d.place { font: 600 14px var(--serif); letter-spacing: .03em; }
 .lbl3d.sea { font-style: italic; color: #e3eefa; }

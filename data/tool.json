@@ -144,7 +144,18 @@
   "line_left": "still NOx",
   "line_acid": "become nitric acid",
   "plot_said": "With a lifetime of [[tau]], after [[t]] the NOx left is [[left]] and the share that has become nitric acid is [[f]].",
-  "described": "The view from above the cloud tops, drifting downwind. Each dot is a molecule from the flash, labeled by what it has become: NO, NO2 or nitric acid. When it rains, the nitric acid falls as nitrate."
+  "described": "The view from above the cloud tops, drifting downwind. Each dot is a molecule from the flash, labeled by what it has become: NO, NO2 or nitric acid. When it rains, the nitric acid falls as nitrate.",
+  "illustration": "Illustration: not a real path of air",
+  "trajectories": {
+   "needs": "trajectories",
+   "not_loaded": "Real paths of the air are not loaded yet. The drift in the view above is an illustration, not a real path.",
+   "map_title": "Real forward paths of the air from the storm",
+   "path_label": "Path [[i]]: starts [[h]] above ground",
+   "map_said": "[[n]] paths start at [[place]] ([[lat]], [[lon]]) at [[time]] UTC, one for each starting height. After [[t]] on the clock: [[where]] NOx left: [[left]].",
+   "where": "path [[i]] is at [[lat]], [[lon]], [[h]] above ground;",
+   "ended": "path [[i]] ended at [[end]];",
+   "weather": "Weather data: [[data]]. Paths worked out with NOAA's HYSPLIT model on the READY website."
+  }
  },
  "rain": {
   "badge": "Provisional",
@@ -159,7 +170,18 @@
    "Models that leave lightning out predict up to {model_low_bias_without_lightning} too little nitrate in summer rain at the network's sites."
   ],
   "skipped": "This task needs the site data, which are not loaded yet. It is skipped and does not hold you back.",
-  "described": "A rain collector standing in an open field, not to scale. Rain falls into it."
+  "described": "A rain collector standing in an open field, not to scale. Rain falls into it.",
+  "trajectories": {
+   "needs": "trajectories",
+   "not_loaded_label": "Paths of air not loaded.",
+   "not_loaded": "The paths of the air that arrived at the rain site are not loaded yet. When they are, a map here shows them over the lightning counted near the site that week.",
+   "map_title": "Backward paths of the air arriving at the rain site",
+   "path_label": "Path [[i]]: arrives [[h]] above ground",
+   "map_said": "[[n]] paths arrive at [[site]] on [[time]] UTC, traced back [[hours]]. Yellow squares mark lightning counted in the week from [[start]] to [[end]], in squares [[size]] on a side.",
+   "no_lightning": "The lightning counts for the week are not loaded, so the map shows the paths alone.",
+   "caveat": "A path that crosses lightning suggests a link between that lightning and the nitrate in this rain. It does not prove one.",
+   "skipped": "This task needs the paths of air and the week's lightning counts, which are not loaded yet. It is skipped and does not hold you back."
+  }
  },
  "summary": {
   "bars_title": "Three ways to fix nitrogen, each year",
@@ -189,7 +211,13 @@
   "sources_heading": "Sources",
   "sources_note": "Every value in the tool comes from the sources below. Press a value anywhere in the tool to see its own source.",
   "prelab": "The pre-game review for this course",
-  "licenses": "Code under the MIT license; text and data under CC BY 4.0. three.js and three-stdlib are used under the MIT license."
+  "licenses": "Code under the MIT license; text and data under CC BY 4.0. three.js and three-stdlib are used under the MIT license.",
+  "trajectories_heading": "Paths of air",
+  "trajectories_ack": "The authors gratefully acknowledge the NOAA Air Resources Laboratory (ARL) for the provision of the HYSPLIT transport and dispersion model and/or READY website (https://www.ready.noaa.gov) used in this publication.",
+  "trajectories_cite": [
+   "Stein et al., Bull. Amer. Meteor. Soc. 96, 2059 (2015)",
+   "Rolph et al., Environ. Model. Softw. 95, 210 (2017)"
+  ]
  },
  "code": {
   "heading": "Completion code",

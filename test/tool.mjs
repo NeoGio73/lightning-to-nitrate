@@ -9,7 +9,8 @@
 //   - every number shown in the panel and under the view has a unit
 //   - the storm view says "not to scale" and the channel view has a scale bar
 //   - stage 6 says plainly that the site data are not loaded while data/rain holds no data, and skips the task
-//     that needs them; stages 5 and 6 carry the Provisional badge
+//     that needs them; stages 5 and 6 carry the Provisional badge; without real trajectories, stage 5 labels
+//     its drift as an illustration and stages 5 and 6 say plainly that the paths are not loaded
 //   - the completion code appears only when the mode is finished, and matches certCode for the same inputs
 //   - the page fetches nothing after it loads, stores only settings and progress, and logs no console error
 //   - the tool and the pre-game page link to each other, carrying the mode
@@ -42,7 +43,8 @@ try { browser = await chromium.launch(); } catch (e) {
 }
 const { server, url: BASE } = await startServer(0);
 const STAGES = [...stagesFile.stages.map(s => ({ ...s, list: s.tasks[MODE] })), { id: 'summary', number: 7, title: stagesFile.summary.title, list: [stagesFile.summary.task] }];
-const rainLoaded = config.features.rain_data;
+const rainLoaded = config.features.rain_data, pathsLoaded = config.features.trajectories;
+const needsMet = t => [].concat(t.needs || []).every(n => ({ rain_data: rainLoaded, trajectories: pathsLoaded })[n]);
 
 // Units the tool may print after a number; anything else after a number is a failure
 const UNITS = ['K', '%', 'mol', 'kg', 'g', 'nm', 'h', 'ms', 's', 'Tg', 'kJ/mol', 'J', 'flashes/s', 'by', 'of', 'molecules', 'lightning', 'm', 'mg', 'atm', 'pH', 'cm', 'times', 'K,', 'K.', 'h.', 'h,', 'ms.', 's.', 's,', 'mol.', 'kg.', 'kg,', 'nm.', 'nm,', '%.', '%,', '%)', 'K:', 'K)', 'mol)', 'flashes/s)', 'events', 'per', 'particles'];
@@ -110,7 +112,7 @@ async function run(name, opt) {
 		ok(await tabTo(focused, '#say-next'), tag(`${label}: could not reach Next by keyboard`));
 		for (let i = 0; i < 10 && (await page.$eval('#say-next', e => e.textContent)) === 'Next'; i++) await page.keyboard.press('Enter');
 		const said = await page.$$eval('#say li', els => els.length);
-		const want = (st.say || stagesFile.summary.say).filter(s => typeof s === 'string' || s.modes.includes(MODE)).length;
+		const want = (st.say || stagesFile.summary.say).filter(s => typeof s === 'string' || ((!s.modes || s.modes.includes(MODE)) && needsMet(s))).length;
 		ok(said === want, tag(`${label}: ${said} sentences shown, ${want} expected`));
 		await page.keyboard.press('Enter');        // "On to the tasks"
 		ok(await page.$eval('#tab-task', e => e.getAttribute('aria-selected')) === 'true', tag(`${label}: "On to the tasks" did not open the Task tab`));
@@ -142,17 +144,20 @@ async function run(name, opt) {
 			const r = await page.$eval('#fate-result', e => e.textContent);
 			ok(/of the NOx has become nitric acid/.test(r) && /\d%/.test(r), tag('stage 5: "Make it rain" did not report the fraction: ' + r));
 			ok(await page.$$eval('#fate-steps li', l => l.length) === load('fate.json').steps.length, tag('stage 5: not every equation was shown'));
+			ok(await page.$eval('#illus', (e, want) => !e.hidden && e.textContent === want, tool.fate.illustration), tag('stage 5: the drift is not labeled as an illustration'));
+			ok(pathsLoaded ? await page.$('#fate-map svg.map') !== null : (await page.$eval('#fate-paths-not-loaded', e => e.textContent)).includes('not loaded'), tag('stage 5: the real paths should be shown, or said plainly to be not loaded'));
 		}
 		if (st.id === 'rain') {
 			const note = await page.$('#rain-not-loaded');
 			ok(rainLoaded ? note === null : note !== null && (await note.textContent()).includes('not loaded'), tag('stage 6: the note about the site data is wrong'));
 			ok(await page.$eval('#rain-card', e => e.textContent).then(t => t.includes(constants.wet_deposition_share.value + '%')), tag('stage 6: the card with the published answer is missing'));
+			ok(pathsLoaded ? await page.$('#rain-map svg.map') !== null : (await page.$eval('#rain-paths-not-loaded', e => e.textContent)).includes('not loaded'), tag('stage 6: the paths of air should be shown, or said plainly to be not loaded'));
 		}
 
 		// the tasks
 		let first = true;
 		for (const task of st.list) {
-			if (task.needs === 'rain_data' && !rainLoaded) {
+			if (!needsMet(task)) {
 				ok(await page.$(`.task.skipped[data-task="${task.id}"]`) !== null, tag(`${task.id}: should be shown as skipped`));
 				continue;
 			}
