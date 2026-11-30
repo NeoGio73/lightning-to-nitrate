@@ -6,7 +6,7 @@ The title is set in `data/config.json` and nowhere else.
 
 ## Where this stands
 
-**The `nonmajors` mode is built** (level P1 of `HANDOFF.md`): the start screen with its graphics check, all six stages and the summary with their tasks, the flash limit, the completion code, and the pre-game page linked both ways. The other three modes come next; their buttons on the start screen say "Not ready yet".
+**All four modes are built** (levels P1 and P2 of `HANDOFF.md`): the start screen with its graphics check, all six stages and the summary with each mode's tasks, number tasks and the Numbers tab in the three calculating modes, the flash limit, the completion code, review marks, the paper copy for the reviewers (`print.html`), and the pre-game page linked both ways. Level P3 (sound, tuning, the storm's look) comes next.
 
 | Stage | Name | What the student sees and does |
 |---|---|---|
@@ -23,20 +23,35 @@ Stages 5 and 6 are provisional: they wait for review by the project's environmen
 
 ## The four modes
 
-| Mode | Course use | Calculations | State |
-|---|---|---|---|
-| `?mode=nonmajors` | Chemistry for non-science majors, the air chapter | None. Choices, a slider to set, steps to put in order | Built |
-| `?mode=intro` | Introductory chemistry | Balancing, moles to mass | Next |
-| `?mode=genchem1` | General Chemistry I | Enthalpy, the ideal gas law, stoichiometry up to the world total | Next |
-| `?mode=genchem2` | General Chemistry II | ΔG and K against temperature, rates, why kinetics sets the yield | Next |
+| Mode | Course use | Calculations | The tool | Its pre-game page |
+|---|---|---|---|---|
+| `nonmajors` | Chemistry for non-science majors, the air chapter | None. Choices, a slider to set, steps to put in order | [`?mode=nonmajors`](index.html?mode=nonmajors) | [`prelab/?mode=nonmajors`](prelab/index.html?mode=nonmajors) |
+| `intro` | Introductory chemistry | Balancing, moles to mass | [`?mode=intro`](index.html?mode=intro) | [`prelab/?mode=intro`](prelab/index.html?mode=intro) |
+| `genchem1` | General Chemistry I | Enthalpy, the ideal gas law, stoichiometry up to the world total | [`?mode=genchem1`](index.html?mode=genchem1) | [`prelab/?mode=genchem1`](prelab/index.html?mode=genchem1) |
+| `genchem2` | General Chemistry II | ΔG and K against temperature, rates, why kinetics sets the yield | [`?mode=genchem2`](index.html?mode=genchem2) | [`prelab/?mode=genchem2`](prelab/index.html?mode=genchem2) |
 
-The first classroom use is `nonmajors`, in spring 2027. Other parameters: `?stage=1` to `6` opens at a stage; `?tier=high|medium|low` sets the graphics without the check.
+The first classroom use is `nonmajors`, in spring 2027. The links above are relative: they work where the repository is served (`npm run serve` locally). On a course page, link the pre-game page first; its two start buttons lead to the tool in the same mode.
+
+Other parameters: `?stage=1` to `6` opens at a stage; `?tier=high|medium|low` sets the graphics without the check; `?review=1` shows the review marks.
+
+### Embedding on a course page
+
+Replace the address with wherever the tool is served, and the mode with the course's:
+
+```html
+<iframe src="https://YOUR-SITE.example/lightning-to-nitrate/?mode=nonmajors"
+        title="Chemistry teaching tool" width="100%" height="760"
+        style="border:0; max-width:1280px" allow="fullscreen"></iframe>
+<p><a href="https://YOUR-SITE.example/lightning-to-nitrate/prelab/?mode=nonmajors">Read the pre-game review first</a></p>
+```
+
+The tool needs no account and sends nothing, so the frame needs no extra permissions.
 
 ## Build and run
 
 ```
 npm install
-npm run build          # dist/app.js and dist/app.css (about 0.75 MB), then the pre-game page
+npm run build          # dist/app.js and dist/app.css (about 0.76 MB), the pre-game page, print.html and REVIEW.md's appendix
 npm run serve          # http://localhost:8080/  (the pre-game page is at /prelab/)
 ```
 
@@ -48,11 +63,12 @@ npm run serve          # http://localhost:8080/  (the pre-game page is at /prela
 |---|---|
 | `HANDOFF.md` | The build brief |
 | `REVIEW.md` | What waits for the owner's and the co-author's reading, and the decisions made during the build |
+| `print.html` | The paper copy for the two reviewers: every value, sentence, task and question, stages 5 and 6 first. Written by `tools/build-print.mjs` |
 | `data/` | Every science value with its unit, source and status; the six stages and their tasks; the text of the tool (`tool.json`) and of the pre-game page (`prelab.json`) |
 | `data/rain/`, `data/trajectories/` | Real data for stages 5 and 6, once a person adds it. Each holds only its README for now |
 | `src/` | The tool. `model.js` is the chemistry model; `app.js` the screens; `stages.js` and `scenes/` the six stages |
 | `prelab/` | The pre-game page: `template.html`, and the built `index.html` |
-| `tools/` | `check.py` (the checks), `chem.py` (the model in Python), `build.mjs`, `build-prelab.mjs`, `serve.mjs`, `trajectories.py` |
+| `tools/` | `check.py` (the checks), `chem.py` (the model in Python), `build.mjs`, `build-prelab.mjs`, `build-print.mjs`, `build-review.mjs`, `serve.mjs`, `trajectories.py` |
 | `test/` | The tests below |
 | `licenses/` | Licenses of the libraries the tool ships |
 
@@ -65,13 +81,15 @@ Never edit `prelab/index.html` by hand. Change `data/prelab.json` or `prelab/tem
 ## Checks
 
 ```
-python3 tools/check.py                                 # 2,224 checks on the data, the model and the trajectory parser
+python3 tools/check.py                                 # about 2,270 checks on the data, the model and the trajectory parser
 python3 tools/check.py --list                          # every value still to verify
 node test/model.mjs                                    # 705 checks: the JavaScript model against the reference values
+node test/answer.mjs                                   # how typed answers to number tasks are read
 node test/trajectories.mjs                             # the trajectory maps, with the parser's format test
+node tools/build-print.mjs && node test/print.mjs      # the paper copy
 node tools/build-prelab.mjs && node test/prelab.mjs    # 1,106 checks on the pre-game page in a headless browser
 node tools/build.mjs && node test/flash.mjs            # the flash limit at every graphics tier
-node tools/build.mjs && node test/tool.mjs             # the tool in nonmajors mode, by keyboard, on a desktop and a phone
+node tools/build.mjs && node test/tool.mjs             # the tool in all four modes, by keyboard, on a desktop and a phone
 ```
 
 The browser tests need the `playwright` package (`npm install`). `npm test` runs them all; the workflow in `.github/workflows/checks.yml` runs them on every push. Run `python3 tools/check.py` before every commit.

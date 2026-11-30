@@ -6,13 +6,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs && node tools/build-prelab.mjs && node tools/build-print.mjs",
+    "build": "node tools/build.mjs && node tools/build-prelab.mjs && node tools/build-print.mjs && node tools/build-review.mjs",
     "bundle": "node tools/build.mjs",
     "prelab": "node tools/build-prelab.mjs",
     "check": "python3 tools/check.py",
     "test": "python3 tools/check.py && node test/model.mjs && node test/answer.mjs && node test/trajectories.mjs && npm run build && node test/print.mjs && node test/prelab.mjs && node test/flash.mjs && node test/tool.mjs",
     "serve": "node tools/serve.mjs",
-    "print": "node tools/build-print.mjs"
+    "print": "node tools/build-print.mjs",
+    "review": "node tools/build-review.mjs"
   },
   "dependencies": {
     "three": "0.187.0",

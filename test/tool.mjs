@@ -35,6 +35,7 @@ const load = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
 const config = load('config.json'), stagesFile = load('stages.json'), tool = load('tool.json'), constants = load('constants.json').constants;
 const MODES = Object.keys(config.modes);
 const MODE = 'nonmajors';                       // the mode of the checks that need only one
+const load_source = constants.air_N2.source.slice(0, 30);   // stage 1 opens with a value still to verify
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
@@ -372,6 +373,14 @@ for (const mode of [MODES[0], MODES[MODES.length - 1]]) await run(`phone, ${mode
 		await page.click(`button[data-mode="${MODE}"]`);
 		ok(await page.$eval('#tier-pick', e => e.value) === t, `?tier=${t}: the top bar shows another tier`);
 		ok((await page.$eval('#pane-stage h2', e => e.textContent)).includes(stagesFile.stages[2].title), '?stage=3 did not open stage 3');
+	}
+	// review marks: with ?review=1 a value still to verify carries a dagger and its source; without it, nothing
+	for (const review of [true, false]) {
+		await page.goto(BASE + `?mode=${MODE}&tier=low&stage=1${review ? '&review=1' : ''}`, { waitUntil: 'load' });
+		await page.click(`button[data-mode="${MODE}"]`);
+		const marks = await page.$$eval('#pane-stage .revsrc', els => els.map(e => e.textContent));
+		if (review) ok(marks.length >= 1 && marks.every(t => t.includes('†') && t.includes(load_source)), '?review=1 should mark the values still to verify with their source: ' + marks.join(' | '));
+		else ok(marks.length === 0, 'review marks are shown without ?review=1');
 	}
 	// no mode in the link: four mode buttons and a link to the pre-game page for the ready one
 	await page.goto(BASE, { waitUntil: 'load' });
