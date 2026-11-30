@@ -3,7 +3,18 @@
 // a button that opens "About this value" (its source and status); inside another control it is plain text.
 
 import { esc, quantity, typeset, peakRange } from './format.js';
-import { constants, cooling, config } from './data.js';
+import { constants, cooling, config, tool } from './data.js';
+
+// Review marks (HANDOFF.md, section 9): with ?review=1, every value whose status is to-verify or draft carries a
+// small mark and its source, inline. Without it, the marks are hidden.
+let REVIEW = false;
+export const setReview = on => { REVIEW = Boolean(on); };
+export const reviewing = () => REVIEW;
+export function reviewNote(entry) {
+	if (!REVIEW || !entry || (entry.status !== 'to-verify' && entry.status !== 'draft')) return '';
+	const w = tool.review;
+	return ` <span class="revsrc"><span aria-hidden="true">${esc(w.mark)}</span> <span class="sr">${esc(w.says)}: </span>${esc(w.statuses[entry.status])}: ${esc(entry.source)}</span>`;
+}
 
 export function valueHTML(key, interactive = true) {
 	if (key === 'peak_temperature') {
@@ -16,9 +27,9 @@ export function valueHTML(key, interactive = true) {
 	if (!c) throw new Error('unknown value {' + key + '}');
 	const waits = c.status === 'to-verify' || c.status === 'draft';
 	const mark = waits ? ` data-s="${c.status}"` : '';
-	return interactive
+	return (interactive
 		? `<button type="button" class="v" data-key="${key}"${mark}>${quantity(c)}</button>`
-		: `<span class="v"${mark}>${quantity(c)}</span>`;
+		: `<span class="v"${mark}>${quantity(c)}</span>`) + reviewNote(c);
 }
 
 // s: text from a data file. slots: values for [[name]] (already HTML). interactive: values as buttons.

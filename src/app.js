@@ -10,13 +10,13 @@ import { createEngine, TIERS, TIER_NAMES } from './engine.js';
 import { createFlashGate } from './flash.js';
 import { BUILDERS } from './stages.js';
 import { renderTask } from './tasks.js';
-import { text, plainText } from './text.js';
+import { text, plainText, setReview } from './text.js';
 import { esc, quantity, peakRange, typeset } from './format.js';
 import { certCode } from './code.js';
 import { buildStorm } from './scenes/storm.js';
 import { crossesLightning } from './trajmap.js';
 
-const READY = ['nonmajors'];                 // modes finished in this build
+const READY = MODES;                          // modes finished in this build (all four since level P2)
 const STORE_KEY = 'lightning-to-nitrate';
 const SUMMARY = { id: 'summary', number: 7, title: summaryStage.title, say: summaryStage.say, tasks: Object.fromEntries(MODES.map(m => [m, [summaryStage.task]])) };
 const ALL = [...stages, SUMMARY];
@@ -37,6 +37,7 @@ function saveStore() {
 }
 
 const params = new URLSearchParams(location.search);
+if (params.get('review') === '1') { setReview(true); document.body.classList.add('review'); }
 let mode = MODES.includes(params.get('mode')) ? params.get('mode') : null;
 const reducedMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 let reduceFlashes = typeof store.prefs.reduceFlashes === 'boolean' ? store.prefs.reduceFlashes : reducedMotion;
@@ -83,10 +84,12 @@ app.innerHTML = `
 			<button type="button" role="tab" id="tab-stage" aria-controls="pane-stage" aria-selected="true">Stage</button>
 			<button type="button" role="tab" id="tab-task" aria-controls="pane-task" aria-selected="false" tabindex="-1">Task</button>
 			<button type="button" role="tab" id="tab-plot" aria-controls="pane-plot" aria-selected="false" tabindex="-1">Plot</button>
+			<button type="button" role="tab" id="tab-numbers" aria-controls="pane-numbers" aria-selected="false" tabindex="-1" hidden>Numbers</button>
 		</div>
 		<section class="pane" role="tabpanel" id="pane-stage" aria-labelledby="tab-stage" tabindex="0"></section>
 		<section class="pane" role="tabpanel" id="pane-task" aria-labelledby="tab-task" tabindex="0" hidden></section>
 		<section class="pane" role="tabpanel" id="pane-plot" aria-labelledby="tab-plot" tabindex="0" hidden></section>
+		<section class="pane" role="tabpanel" id="pane-numbers" aria-labelledby="tab-numbers" tabindex="0" hidden></section>
 	</aside>
 </main>
 <p class="sr" id="announce" aria-live="polite"></p>
@@ -183,9 +186,13 @@ $('reduce').addEventListener('click', () => {
 });
 
 // ------------------------------------------------------------------ tabs
-const TABS = ['stage', 'task', 'plot'];
+// Stage, Task and Plot in every mode; Numbers too in the three calculating modes (HANDOFF.md, section 5)
+const ALL_TABS = ['stage', 'task', 'plot', 'numbers'];
+const calculating = () => Boolean(mode && config.modes[mode].calculations);
+const TABS = () => (calculating() ? ALL_TABS : ALL_TABS.slice(0, 3));
 function selectTab(name, focus = false) {
-	TABS.forEach(t => {
+	$('tab-numbers').hidden = !calculating();
+	ALL_TABS.forEach(t => {
 		const on = t === name;
 		$('tab-' + t).setAttribute('aria-selected', String(on));
 		$('tab-' + t).tabIndex = on ? 0 : -1;
@@ -193,15 +200,34 @@ function selectTab(name, focus = false) {
 	});
 	if (focus) $('tab-' + name).focus();
 }
-TABS.forEach((t, i) => {
+ALL_TABS.forEach(t => {
 	$('tab-' + t).addEventListener('click', () => selectTab(t));
 	$('tab-' + t).addEventListener('keydown', e => {
-		const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: TABS.length - 1 - i }[e.key];
+		const list = TABS(), i = list.indexOf(t);
+		const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: list.length - 1 - i }[e.key];
 		if (k == null) return;
 		e.preventDefault();
-		selectTab(TABS[(i + k + TABS.length) % TABS.length], true);
+		selectTab(list[(i + k + list.length) % list.length], true);
 	});
 });
+
+// The Numbers tab: every value the current task needs, each with its unit
+function drawNumbers() {
+	if (!calculating() || !current) return;
+	const w = tool.numbers, pane = $('pane-numbers');
+	const live = tasksOf(current.stage).filter(x => !x.skipped).map(x => x.task);
+	const mem = stageMemory(current.stage.id);
+	const task = live.find(t => !(mem.tasks[t.id] && mem.tasks[t.id].done));
+	let body;
+	if (!task) body = `<p>${esc(w.done)}</p>`;
+	else {
+		const keys = [...new Set([...(task.from || []), ...[...task.prompt.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map(m => m[1])])].filter(k => constants[k]);
+		body = keys.length
+			? `<dl class="numbers" data-task="${task.id}">${keys.map(k => `<div><dt>${text(w.labels[k] || k, {}, false)}</dt><dd>${text('{' + k + '}')}</dd></div>`).join('')}</dl>`
+			: `<p data-task="${task.id}">${esc(w.none)}</p>`;
+	}
+	pane.innerHTML = `<h2>${esc(w.title)}</h2><p class="muted">${esc(w.intro)}</p>${body}`;
+}
 
 // ------------------------------------------------------------------ progress strip
 function syncProgress() {
@@ -274,7 +300,7 @@ function showStage(id, keepTab = false) {
 	if (!keepTab) selectTab('stage');
 	syncTopBar();
 	syncProgress();
-	try { history.replaceState(null, '', `?mode=${mode}&stage=${stage.id === 'summary' ? 'summary' : stage.number}`); } catch (e) { /* not allowed here */ }
+	try { history.replaceState(null, '', `?mode=${mode}&stage=${stage.id === 'summary' ? 'summary' : stage.number}${params.get('review') === '1' ? '&review=1' : ''}`); } catch (e) { /* not allowed here */ }
 }
 
 function drawStagePane() {
@@ -323,8 +349,8 @@ function drawTaskPane() {
 		const k = live.indexOf(list.find(x => x.task === task)) + 1;
 		pane.appendChild(el('p', { class: 'taskcount' }, `Task ${k} of ${live.length}`));
 		const v = renderTask(task, state, {
-			controls: current.ctrl.controls, value: key => constants[key].value, words: tool.channel, announce,
-			onDone: () => { markIfFinished(stage); drawTaskFooter(); }
+			controls: current.ctrl.controls, value: key => constants[key].value, words: tool.channel, answerWords: tool.answer, announce,
+			onDone: () => { markIfFinished(stage); drawTaskFooter(); drawNumbers(); }
 		});
 		current.taskViews.push(v);
 		pane.appendChild(v.el);
@@ -332,6 +358,7 @@ function drawTaskPane() {
 	}
 	pane.appendChild(el('div', { class: 'taskfoot', id: 'taskfoot' }));
 	drawTaskFooter();
+	drawNumbers();
 }
 
 function drawTaskFooter() {

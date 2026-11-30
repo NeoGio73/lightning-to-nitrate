@@ -111,17 +111,25 @@ export function bars(rows, max, opts = {}) {
 
 // A band with points on one axis: the published range and the estimates inside it (stage 4)
 export function band(opts) {
-	const H = 120, L = 20, R = 20, pw = W - L - R;
+	const rows = opts.points.length + (opts.marks || []).length, top = 16, step = 16;
+	const bottom = top + 12 + rows * step, axis = bottom + 6;
+	const H = axis + 46, L = 20, R = 20, pw = W - L - R;
 	const xs = v => L + (v - opts.min) / (opts.max - opts.min) * pw;
-	let g = `<rect x="${xs(opts.lo).toFixed(1)}" y="18" width="${(xs(opts.hi) - xs(opts.lo)).toFixed(1)}" height="54" fill="#fff3c4" stroke="#c9a534"/>`;
-	g += `<line x1="${xs(opts.mid).toFixed(1)}" x2="${xs(opts.mid).toFixed(1)}" y1="18" y2="72" stroke="#6b5200" stroke-width="2.5"/>`;
+	let g = `<rect x="${xs(opts.lo).toFixed(1)}" y="${top}" width="${(xs(opts.hi) - xs(opts.lo)).toFixed(1)}" height="${bottom - top}" fill="#fff3c4" stroke="#c9a534"/>`;
+	g += `<line x1="${xs(opts.mid).toFixed(1)}" x2="${xs(opts.mid).toFixed(1)}" y1="${top}" y2="${bottom}" stroke="#6b5200" stroke-width="2.5"/>`;
 	opts.points.forEach((p, i) => {
-		const y = 34 + i * 22, a = xs(p.lo), b = xs(p.hi), m = xs(p.mid);
+		const y = top + 14 + i * step, a = xs(p.lo), b = xs(p.hi), m = xs(p.mid);
 		g += `<path d="M${a.toFixed(1)} ${y}H${b.toFixed(1)}M${a.toFixed(1)} ${y - 5}v10M${b.toFixed(1)} ${y - 5}v10" stroke="#1a1d22" stroke-width="1.5"/>`;
 		g += i ? `<rect x="${(m - 5).toFixed(1)}" y="${y - 5}" width="10" height="10" fill="#fff" stroke="#1a1d22" stroke-width="2"/>` : `<circle cx="${m.toFixed(1)}" cy="${y}" r="5.5" fill="#1a1d22"/>`;
 	});
-	for (const v of niceTicks(opts.min, opts.max, 6)) g += `<line x1="${xs(v).toFixed(1)}" x2="${xs(v).toFixed(1)}" y1="76" y2="81" stroke="#474d57"/><text x="${xs(v).toFixed(1)}" y="94" text-anchor="middle">${fmtTick(v)}</text>`;
-	g += `<line x1="${L}" x2="${L + pw}" y1="76" y2="76" stroke="#474d57"/><text x="${L + pw / 2}" y="114" text-anchor="middle" class="ax">${esc(opts.axisLabel)}</text>`;
+	(opts.marks || []).forEach((m, i) => {           // single values without a range (stage 4's two routes)
+		const x = xs(m.value), y = top + 14 + (opts.points.length + i) * step;
+		g += m.shape === 'diamond'
+			? `<path d="M${x.toFixed(1)} ${y - 7}l7 7l-7 7l-7 -7z" fill="#7d3c98" stroke="#1a1d22" stroke-width="1.5" data-mark="energy"/>`
+			: `<path d="M${x.toFixed(1)} ${y - 7}l7 13h-14z" fill="#2c6b3a" stroke="#1a1d22" stroke-width="1.5" data-mark="air"/>`;
+	});
+	for (const v of niceTicks(opts.min, opts.max, 6)) g += `<line x1="${xs(v).toFixed(1)}" x2="${xs(v).toFixed(1)}" y1="${axis}" y2="${axis + 5}" stroke="#474d57"/><text x="${xs(v).toFixed(1)}" y="${axis + 18}" text-anchor="middle">${fmtTick(v)}</text>`;
+	g += `<line x1="${L}" x2="${L + pw}" y1="${axis}" y2="${axis}" stroke="#474d57"/><text x="${L + pw / 2}" y="${axis + 38}" text-anchor="middle" class="ax">${esc(opts.axisLabel)}</text>`;
 	return `<svg class="band" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title || '')}" focusable="false">${g}</svg>`;
 }
 

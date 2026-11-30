@@ -715,8 +715,8 @@
       "options": [
        "Lowers it",
        "Raises it",
-       "Leaves it at 7",
-       "Makes it 14"
+       "Leaves it at pH 7",
+       "Makes it pH 14"
       ],
       "answer": 0,
       "why": "Nitric acid is a strong acid: it releases H+ completely."

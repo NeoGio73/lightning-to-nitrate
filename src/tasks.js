@@ -4,7 +4,8 @@
 // Options and items are shuffled each time a task is shown.
 
 import { text } from './text.js';
-import { esc } from './format.js';
+import { esc, number } from './format.js';
+import { readNumber, isRight } from './answer.js';
 
 export const MAX_TRIES = 3;
 
@@ -38,10 +39,16 @@ export function renderTask(task, state, ctx) {
 		state.right = right;
 		ctx.onDone(state);
 	}
+	const unitHTML = task.type === 'number' && task.answer.unit ? text(task.answer.unit, {}, false) : '';
 	function explain(right) {
 		const head = right ? '<b>Right.</b> ' : `<b>Here is the answer.</b> `;
 		feedback.className = 'feedback ' + (right ? 'good' : 'shown');
-		feedback.innerHTML = `<p>${head}${task.why ? text(task.why) : ''}</p>`;
+		let html = `<p>${head}${task.why ? text(task.why) : ''}`;
+		if (task.type === 'number') {
+			const a = number(task.answer.value) + (unitHTML ? ' ' + unitHTML : '');
+			html += (right ? '' : text(ctx.answerWords.the_answer, { a })) + `</p><p class="worked"><b>${esc(ctx.answerWords.worked)}.</b> ${text(task.worked)}`;
+		}
+		feedback.innerHTML = html + '</p>';
 	}
 	function wrong(extra = '') {
 		state.tries++;
@@ -166,8 +173,33 @@ export function renderTask(task, state, ctx) {
 		});
 		box.append(status, check);
 		if (state.done) { check.disabled = true; explain(state.right); } else watch();
+	} else if (task.type === 'number') {
+		const w = ctx.answerWords, id = 'ans-' + task.id;
+		const form = el('form', { class: 'numform', autocomplete: 'off', novalidate: '' });
+		form.innerHTML = `<label for="${id}">${esc(w.label)}</label> <input id="${id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="${id}-unit"> ` +
+			`<span class="unit" id="${id}-unit">${unitHTML || '(' + esc(w.no_unit) + ')'}</span> <button type="submit" class="check">${esc(w.check)}</button>`;
+		const input = form.querySelector('input'), button = form.querySelector('button');
+		form.addEventListener('submit', e => {
+			e.preventDefault();
+			if (state.done) return;
+			const r = readNumber(input.value, task.answer.unit);
+			if (r.error) {
+				feedback.className = 'feedback bad';
+				feedback.innerHTML = `<p>${r.error === 'unit' ? text(w.wrong_unit, { unit: unitHTML }) : esc(w.unreadable)}</p>`;
+				input.focus();
+				return;
+			}
+			if (isRight(r.value, task.answer.value, task.tolerance_percent)) {
+				explain(true); finish(true);
+				input.disabled = button.disabled = true;
+				return;
+			}
+			if (wrong()) { input.disabled = button.disabled = true; } else { input.select(); }
+		});
+		box.appendChild(form);
+		if (state.done) { input.disabled = button.disabled = true; explain(state.right); }
 	} else {
-		box.appendChild(el('p', { class: 'note' }, 'This kind of task comes in a later version of the tool.'));
+		box.appendChild(el('p', { class: 'note' }, esc(task.type)));
 	}
 	box.appendChild(feedback);
 	return { el: box, destroy() { cleanup.forEach(f => f && f()); } };

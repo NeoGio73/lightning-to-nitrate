@@ -95,6 +95,8 @@
   "table_t": "Time after the flash",
   "plot_said": "Cooling rate: [[rate]]. Over [[span]], the temperature falls from [[T0]] to [[T1]]. The NO that equilibrium allows falls from [[eq0]] to [[eq1]]. The NO actually present starts at [[x0]] and ends at [[x1]].",
   "plot_empty": "Press “Cool the channel” to run the model.",
+  "same_T": { "text": "Equilibrium gives that much NO at about [[T]]. The mixture left behind is the one the air had near that temperature, when the reactions became too slow to keep up with the cooling.", "modes": ["genchem2"] },
+  "nodes_to_verify": "The last two points of the cooling curve are an assumed tail, not measured:",
   "described": "The same box of air, cooling. Its glow fades as the temperature falls. The particles drawn as NO follow the line “actually present”; the rest stand for the nitrogen and oxygen of the model's air."
  },
  "per_flash": {
@@ -116,7 +118,24 @@
   "world": "One flash's NO, at {global_flash_rate} all year round, adds up to about {global_from_flash_rate}. Published estimates run from {global_lightning_N_low} to {global_lightning_N_high}.",
   "world_x": "Nitrogen fixed by lightning (Tg N/year)",
   "world_said": "The estimate from one flash, {global_from_flash_rate}, falls inside the published range of {global_lightning_N_low} to {global_lightning_N_high}.",
-  "described": "The whole storm again, seen from further away and not to scale. A faint column marks where the channel heated the air."
+  "described": "The whole storm again, seen from further away and not to scale. A faint column marks where the channel heated the air.",
+  "routes": {
+   "modes": ["genchem1", "genchem2"],
+   "energy": {
+    "title": "Energy route",
+    "slider": { "label": "Energy of the flash", "step": 100000000, "page_step": 1000000000, "unit": "J" },
+    "result": "A flash of [[E]], at {yield_per_joule}, makes [[n]] of NO."
+   },
+   "air": {
+    "title": "Heated-air route",
+    "slider": { "label": "Air heated by the flash", "min": 1000, "max": 40000, "step": 100, "start": 10000, "page_step": 2000, "unit": "mol" },
+    "result": "If [[x]] of [[air]] of heated air is left as NO, the flash makes [[n]] of NO.",
+    "fraction_note": "The share left as NO is the one stage 3's model gives for lightning's cooling rate."
+   },
+   "mark_energy": "energy route",
+   "mark_air": "heated-air route",
+   "said": "The energy route gives [[e]] and the heated-air route [[a]]. The published value is {no_per_flash}."
+  }
  },
  "fate": {
   "badge": "Provisional",
@@ -229,5 +248,43 @@
   "not_registered": "This tool's codes are not yet registered with your instructor. Keep your code, and check with your instructor before you count on the points.",
   "not_yet": "Finish all six stages and the summary to get your completion code."
  },
- "summary_note": "Stages finished: [[done]] of [[all]]."
+ "summary_note": "Stages finished: [[done]] of [[all]].",
+ "numbers": {
+  "title": "Values for this task",
+  "intro": "Each value the current task needs, with its unit. Press a value to see where it comes from.",
+  "none": "This task needs no values beyond the ones in its question.",
+  "done": "Every task of this stage is finished.",
+  "labels": {
+   "K_298": "K of N2 + O2 <=> 2 NO at 298 K",
+   "atmosphere": "One standard atmosphere",
+   "avogadro": "Avogadro constant",
+   "dH_table": "dH of N2 + O2 -> 2 NO at 298 K",
+   "dHf_NO_table": "Standard enthalpy of formation of NO(g)",
+   "dS_table": "dS of N2 + O2 -> 2 NO at 298 K",
+   "flash_energy_low": "Energy of one flash, low estimate",
+   "frozen_x_NO": "Share of the heated air left as NO (stage 3, lightning's cooling rate)",
+   "gas_constant": "Gas constant, R",
+   "global_flash_rate": "Lightning flashes on the whole Earth",
+   "heated_air_per_flash": "Air that one flash must heat",
+   "molar_mass_N": "Molar mass of N",
+   "molar_mass_NO": "Molar mass of NO",
+   "no_per_flash": "NO made by one flash",
+   "seconds_per_year": "Seconds in one year",
+   "yield_per_joule": "NO made per joule by laboratory sparks"
+  }
+ },
+ "answer": {
+  "label": "Your answer",
+  "check": "Check",
+  "no_unit": "no unit: a pure number",
+  "unreadable": "That could not be read as a number. Type it as, for example, 1500, 1,500, 1.5e3 or 1.5 × 10^3. This does not count as a try.",
+  "wrong_unit": "Give the answer in [[unit]]. This does not count as a try.",
+  "worked": "Worked answer",
+  "the_answer": "The answer is [[a]]."
+ },
+ "review": {
+  "mark": "†",
+  "says": "Still to verify",
+  "statuses": { "to-verify": "not yet checked against a source", "draft": "a placeholder" }
+ }
 }

@@ -258,6 +258,16 @@ def keys_of(obj):
 for k in keys_of(tool):
     ok(k in constants, "tool.json names the value %r, which is not in constants.json" % k)
 ok([r["scale"] for r in tool["cooldown"]["rates"]] == cooling["scale_choices"]["values"], "tool.json must name the cooling rates of data/cooling.json, in order")
+labels = tool["numbers"]["labels"]
+for k in labels:
+    ok(k in constants, "tool.json numbers.labels names %r, which is not in constants.json" % k)
+for st in stages["stages"] + [{"id": "summary", "tasks": {m: [stages["summary"]["task"]] for m in MODES}}]:
+    for mode in MODES:
+        if not config["modes"][mode]["calculations"]:
+            continue
+        for task in st["tasks"][mode]:
+            for k in set(task.get("from", [])) | set(re.findall(r"\{([A-Za-z0-9_]+)\}", task["prompt"])):
+                ok(k in labels, "task %s needs %r on the Numbers tab, but tool.json numbers.labels has no name for it" % (task["id"], k))
 
 # ---- 8. tasks
 R = V["gas_constant"]

@@ -6,8 +6,8 @@ import { buildStorm } from './scenes/storm.js';
 import { buildParcel } from './scenes/channel.js';
 import { buildFate, STATE_COLORS } from './scenes/fate.js';
 import { buildRain } from './scenes/rain.js';
-import { text, plainText } from './text.js';
-import { esc, plain, percent, duration, quantity } from './format.js';
+import { text, plainText, reviewNote, reviewing } from './text.js';
+import { esc, plain, percent, duration, quantity, number } from './format.js';
 import { linePlot, legend, bars, band, table, PATTERNS } from './plot.js';
 import { trajMap, positionAt, duration as pathHours, latText, lonText } from './trajmap.js';
 
@@ -40,6 +40,7 @@ function slider(id, s, value, unitText) {
 	const lab = el('label', { for: id }, text(s.label, {}, false));
 	const input = el('input', { type: 'range', id, min: s.min, max: s.max, step: s.step, value });
 	const out = el('output', { for: id, id: id + '-out' }, unitText(value));
+	const valueText = v => { const d = document.createElement('span'); d.innerHTML = unitText(v); return d.textContent; };
 	input.addEventListener('keydown', e => {
 		if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
 		e.preventDefault();
@@ -47,8 +48,8 @@ function slider(id, s, value, unitText) {
 		input.value = v;
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 	});
-	input.addEventListener('input', () => { out.textContent = unitText(Number(input.value)); input.setAttribute('aria-valuetext', unitText(Number(input.value))); });
-	input.setAttribute('aria-valuetext', unitText(value));
+	input.addEventListener('input', () => { out.innerHTML = unitText(Number(input.value)); input.setAttribute('aria-valuetext', valueText(Number(input.value))); });
+	input.setAttribute('aria-valuetext', valueText(value));
 	wrap.append(lab, input, out);
 	return { wrap, input, out };
 }
@@ -141,6 +142,10 @@ function cooldown(ctx) {
 	const row = el('div', { class: 'row' });
 	row.append(lab, select, run);
 	ins.append(row, now, result);
+	if (reviewing()) {
+		const tail = ctx.cooling.nodes.filter(n => n.status === 'to-verify' || n.status === 'draft');
+		ins.insertAdjacentHTML('beforeend', `<p class="revline">${esc(w.rate_label)}:${reviewNote(ctx.cooling.scale_choices)}<br>${esc(w.nodes_to_verify)} ${tail.map(n => `${kelvin(n.T.value)} at ${duration(n.t.value)}${reviewNote(n)}`).join('; ')}</p>`);
+	}
 	const plotBox = el('div', { class: 'plotbox' }, `<h3>${text(w.plot_title)}</h3><p class="said">${text(w.plot_empty)}</p>`);
 	const scale = control(Number(select.value));
 	const nodes = ctx.cooling.nodes;
@@ -184,6 +189,12 @@ function cooldown(ctx) {
 		showAt(data, Infinity);
 		drawPlot(data, Infinity, true);
 		result.innerHTML = text(w.result, { T: kelvin(b.T), x: percent(100 * data.x_NO_frozen), eq: percent(100 * b.x_NO_equilibrium) });
+		if (w.same_T.modes.includes(ctx.mode)) {
+			// the temperature below the peak at which equilibrium gives the NO that is left (bisection on the model)
+			let lo = s[s.length - 1].T, hi = ctx.constants.peak_T.value;
+			for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (ctx.model.equilibrium(mid).NO < data.x_NO_frozen) lo = mid; else hi = mid; }
+			result.innerHTML += ' <span id="cool-same-T">' + text(w.same_T, { T: plain(Math.round((lo + hi) / 20) * 10) + ' K' }) + '</span>';
+		}
 		run.disabled = false; select.disabled = false;
 		ctx.cooled(scale.value, data);
 	};
@@ -214,26 +225,67 @@ function cooldown(ctx) {
 
 // ------------------------------------------------------------------ stage 4
 function perFlash(ctx) {
-	const w = ctx.tool.per_flash, C = ctx.constants;
+	const w = ctx.tool.per_flash, C = ctx.constants, R = w.routes;
 	const s3d = buildStorm(ctx, 'perflash');
 	const ins = el('div', { class: 'ins perflash' });
-	const card = el('div', { class: 'card', id: 'flash-card' });
-	card.innerHTML = `<h3>${text(w.card_title)}</h3><dl>${w.rows.map(r => `<div><dt>${esc(r.label)}</dt><dd>${text('{' + r.key + '}')}</dd></div>`).join('')}</dl>`;
+	const two = R.modes.includes(ctx.mode);         // General Chemistry: two routes side by side; otherwise one card
 	const world = el('div', { class: 'card world' }, `<h3>${text(w.world_title)}</h3><p>${text(w.world)}</p>`);
-	ins.append(card, world);
-
 	const main = C.no_per_flash, pts = w.band_points.map(p => ({ ...C[p.key], label: p.label, key: p.key }));
-	const hi = Math.max(main.value + main.uncertainty, ...pts.map(p => p.value + p.uncertainty));
 	const lo = C.global_lightning_N_low.value, high = C.global_lightning_N_high.value, est = C.global_from_flash_rate;
 	const plotBox = el('div', { class: 'plotbox' });
-	plotBox.innerHTML = `<h3>${text(w.band_title)}</h3>` +
-		band({ title: plainText(w.band_title), min: 0, max: Math.ceil(hi * 1.1 / 100) * 100, lo: main.value - main.uncertainty, hi: main.value + main.uncertainty, mid: main.value, axisLabel: w.band_x,
-			points: pts.map(p => ({ lo: p.value - p.uncertainty, hi: p.value + p.uncertainty, mid: p.value })) }) +
-		`<ul class="legend"><li><span class="key band" aria-hidden="true"></span>${text(w.band_main)}</li>${pts.map((p, i) => `<li><span class="key ${i ? 'sq' : 'dot'}" aria-hidden="true"></span>${text('{' + p.key + '}')}: ${esc(p.label)}</li>`).join('')}</ul>` +
-		`<p class="said">${text(w.band_said)}</p>` +
-		`<h3>${text(w.world_title)}</h3>` +
-		bars([{ label: esc(ctx.tool.summary.bars[0].label), value: est.value, range: [lo, high], pattern: 'a', text: quantity(est) }], high * 1.25, { title: plainText(w.world_title), axisLabel: w.world_x, labelWidth: 110 }) +
-		`<p class="said">${text(w.world_said)}</p>`;
+	const marks = { energy: null, air: null };
+	const molText = n => plain(Number(n.toPrecision(3))) + ' mol';
+	const drawPlot = () => {
+		const routeVals = [marks.energy, marks.air].filter(v => v != null);
+		const hi = Math.max(main.value + main.uncertainty, ...pts.map(p => p.value + p.uncertainty), ...routeVals);
+		const routePts = two ? [[marks.energy, 'diamond'], [marks.air, 'triangle']].filter(([v]) => v != null).map(([v, shape]) => ({ value: v, shape })) : [];
+		plotBox.innerHTML = `<h3>${text(w.band_title)}</h3>` +
+			band({ title: plainText(w.band_title), min: 0, max: Math.ceil(hi * 1.1 / 100) * 100, lo: main.value - main.uncertainty, hi: main.value + main.uncertainty, mid: main.value, axisLabel: w.band_x,
+				points: pts.map(p => ({ lo: p.value - p.uncertainty, hi: p.value + p.uncertainty, mid: p.value })), marks: routePts }) +
+			`<ul class="legend"><li><span class="key band" aria-hidden="true"></span>${text(w.band_main)}</li>${pts.map((p, i) => `<li><span class="key ${i ? 'sq' : 'dot'}" aria-hidden="true"></span>${text('{' + p.key + '}')}: ${esc(p.label)}</li>`).join('')}` +
+			(two ? `<li><span class="key diamond" aria-hidden="true"></span>${esc(R.mark_energy)}${marks.energy != null ? ': ' + molText(marks.energy) : ''}</li><li><span class="key triangle" aria-hidden="true"></span>${esc(R.mark_air)}${marks.air != null ? ': ' + molText(marks.air) : ''}</li>` : '') + '</ul>' +
+			`<p class="said">${text(w.band_said)}${two && marks.energy != null && marks.air != null ? ' ' + text(R.said, { e: molText(marks.energy), a: molText(marks.air) }) : ''}</p>` +
+			`<h3>${text(w.world_title)}</h3>` +
+			bars([{ label: esc(ctx.tool.summary.bars[0].label), value: est.value, range: [lo, high], pattern: 'a', text: quantity(est) }], high * 1.25, { title: plainText(w.world_title), axisLabel: w.world_x }) +
+			`<p class="said">${text(w.world_said)}</p>`;
+	};
+	if (!two) {
+		const card = el('div', { class: 'card', id: 'flash-card' });
+		card.innerHTML = `<h3>${text(w.card_title)}</h3><dl>${w.rows.map(r => `<div><dt>${esc(r.label)}</dt><dd>${text('{' + r.key + '}')}</dd></div>`).join('')}</dl>`;
+		ins.append(card, world);
+	} else {
+		const E = R.energy, A = R.air;
+		const eS = { label: E.slider.label, min: C.flash_energy_low.value, max: C.flash_energy_high.value, step: E.slider.step, page_step: E.slider.page_step };
+		const joules = v => number(v) + ' J';
+		const eCard = el('div', { class: 'card route', id: 'route-energy' }, `<h3>${text(E.title)}</h3>`);
+		const eSl = slider('flash-energy', eS, eS.min, joules);
+		const eOut = el('p', { class: 'reading', id: 'route-energy-out' });
+		eCard.append(eSl.wrap, eOut);
+		const aCard = el('div', { class: 'card route', id: 'route-air' }, `<h3>${text(A.title)}</h3>`);
+		const aSl = slider('heated-air', A.slider, A.slider.start, v => plain(v) + ' mol');
+		const aOut = el('p', { class: 'reading', id: 'route-air-out' });
+		aCard.append(aSl.wrap, aOut, el('p', { class: 'muted' }, text(A.fraction_note)));
+		const routes = el('div', { class: 'routes' });
+		routes.append(eCard, aCard);
+		ins.append(routes, world);
+		let frozen = null;                         // stage 3's model result for lightning's cooling rate
+		const drawE = () => {
+			const n = C.yield_per_joule.value * Number(eSl.input.value) / C.avogadro.value;
+			marks.energy = n;
+			eOut.innerHTML = text(E.result, { E: joules(Number(eSl.input.value)), n: molText(n) });
+		};
+		const drawA = () => {
+			if (frozen == null) { aOut.innerHTML = esc(ctx.tool.cooldown.working); return; }
+			const air = Number(aSl.input.value), n = frozen * air;
+			marks.air = n;
+			aOut.innerHTML = text(A.result, { x: percent(100 * frozen), air: plain(air) + ' mol', n: molText(n) });
+		};
+		eSl.input.addEventListener('input', () => { drawE(); drawPlot(); });
+		aSl.input.addEventListener('input', () => { drawA(); drawPlot(); });
+		drawE(); drawA();
+		ctx.freezeOut(ctx.cooling.scale_choices.default).then(r => { if (r) { frozen = r.x_NO_frozen; drawA(); drawPlot(); } });
+	}
+	drawPlot();
 	return { s3d, ins, plot: plotBox, described: w.described, scale: 'none', controls: {} };
 }
 
@@ -259,6 +311,7 @@ function fate(ctx) {
 	row.append(go, reset, rainB);
 	const mapBox = el('div', { class: 'trajbox', id: 'fate-map' });
 	ins.append(clock, row, life.wrap, legendBox, el('p', { class: 'cap' }, esc(w.steps_title)), steps, result, mapBox);
+	if (reviewing()) life.wrap.insertAdjacentHTML('beforeend', `<p class="revline">${['low', 'default', 'high'].map(k => `${hours(F.nox_lifetime[k].value)}${reviewNote(F.nox_lifetime[k])}`).join('<br>')}</p>`);
 	if (!forward.length) mapBox.innerHTML = `<p class="notloaded" id="fate-paths-not-loaded">${text(T.not_loaded)}</p>`;
 	const drawMap = () => {
 		if (!forward.length) return;
@@ -280,7 +333,7 @@ function fate(ctx) {
 		if (shownSteps.has(i) || !F.steps[i]) return;
 		shownSteps.add(i);
 		const s = F.steps[i];
-		steps.appendChild(el('li', {}, `<span>${text(s.equation, {}, false)}</span><small>${esc(s.timescale.display)}</small>`));
+		steps.appendChild(el('li', {}, `<span>${text(s.equation, {}, false)}</span><small>${esc(s.timescale.display)}${reviewNote(s.timescale)}</small>`));
 	};
 	const plotBox = el('div', { class: 'plotbox' });
 	const drawPlot = () => {
