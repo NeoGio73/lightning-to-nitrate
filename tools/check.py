@@ -18,7 +18,8 @@ What it checks
   7. Every {token} in the stage, pre-game and tool text exists, and every value the tool text names.
   8. Every task is well formed, and every numeric answer matches a fresh calculation.
   9. The configuration names four modes, each with points, a code prefix and a secret.
- 10. data/rain holds real snapshot files or nothing at all.
+ 10. data/rain holds real snapshot files or nothing at all, and data/trajectories real endpoint files or nothing;
+     the trajectory parser reads its format test (test/fixtures/) correctly and refuses broken files.
  11. The pre-game page (data/prelab.json) has one section for each stage, each with a reading,
      one explorer and an "In the tool" line; every worked example and every explorer answer
      matches a fresh calculation; every mode has enough self-check questions.
@@ -275,7 +276,15 @@ fresh_answers = {
     "s4_global": recalc["global_from_flash_rate"],
     "s4_global_g2": recalc["global_from_flash_rate"],
 }
+DATA_NEEDS = {"rain_data", "trajectories"}
 ok([s["number"] for s in stages["stages"]] == [1, 2, 3, 4, 5, 6], "stages.json must hold stages 1 to 6 in order")
+for st in stages["stages"]:
+    for entry in st["say"]:
+        if isinstance(entry, dict):
+            n = entry.get("needs", [])
+            n = [n] if isinstance(n, str) else n
+            ok(set(n) <= DATA_NEEDS and set(entry.get("modes", MODES)) <= set(MODES), "stage %s: a 'say' entry names an unknown mode or need" % st["id"])
+            ok(not n or st["number"] in (5, 6), "stage %s: only stages 5 and 6 may hold sentences that need data" % st["id"])
 for st in stages["stages"]:
     ok(set(st["tasks"]) == set(MODES), "stage %s must list tasks for the four modes" % st["id"])
     for mode in MODES:
@@ -288,12 +297,18 @@ for st in stages["stages"]:
             kind = task.get("type")
             ok(kind in ("choice", "find", "order", "number"), "task %s: unknown type %r" % (tid, kind))
             ok(isinstance(task.get("prompt"), str) and task["prompt"], "task %s has no prompt" % tid)
-            if kind == "choice" and "options" in task:
+            needs = task.get("needs", [])
+            needs = [needs] if isinstance(needs, str) else needs
+            ok(set(needs) <= DATA_NEEDS, "task %s needs %s, which is not one of %s" % (tid, needs, sorted(DATA_NEEDS)))
+            if kind == "choice" and "options" in task and "answer_from" in task:
+                ok(bool(needs) and "answer" not in task and len(task["options"]) >= 3, "task %s: an answer taken from data needs 'needs' and no fixed answer" % tid)
+                ok(len(set(task["options"])) == len(task["options"]) and bool(task.get("why")), "task %s repeats an option or has no explanation" % tid)
+            elif kind == "choice" and "options" in task:
                 ok(len(task["options"]) >= 3 and 0 <= task["answer"] < len(task["options"]), "task %s: answer is out of range" % tid)
                 ok(len(set(task["options"])) == len(task["options"]), "task %s repeats an option" % tid)
                 ok(bool(task.get("why")), "task %s has no explanation" % tid)
             elif kind == "choice":
-                ok(task.get("needs") == "rain_data" and "answer_from" in task, "task %s has no options" % tid)
+                ok(bool(needs) and "answer_from" in task, "task %s has no options" % tid)
             elif kind == "find":
                 ok(task["target"]["key"] in constants and task["tolerance"]["value"] > 0, "task %s: bad target" % tid)
             elif kind == "order":
@@ -328,6 +343,40 @@ if config["features"]["rain_data"]:
             ok(key in s, "data/rain/summary.json has no %r" % key)
 else:
     ok(not found, "features.rain_data is false, so data/rain must hold only README.md (found %s)" % ", ".join(found))
+
+# ---- 10b. real trajectories or none, and the parser reads the format
+import trajectories as traj  # noqa: E402
+traj_dir = os.path.join(DATA, "trajectories")
+found = sorted(f for f in os.listdir(traj_dir) if f != "README.md")
+if config["features"]["trajectories"]:
+    ends = [f for f in found if f.endswith(".tdump")]
+    ok("summary.json" in found and ends, "features.trajectories is true but data/trajectories lacks endpoint files or summary.json")
+    ok(set(found) == set(ends) | {"summary.json"}, "data/trajectories holds files other than endpoint files and summary.json")
+    for f in ends:
+        ok(traj.NAME.match(f) is not None, "data/trajectories/%s is not named forward_<yyyymmdd>_<place>.tdump or backward_<site>_<yyyymmdd>.tdump" % f)
+    if "summary.json" in found:
+        try:
+            fresh = traj.summarize(traj_dir)
+            ok(load("trajectories", "summary.json") == json.loads(json.dumps(fresh)), "data/trajectories/summary.json is not what tools/trajectories.py makes from the files: run it again")
+        except traj.FormatError as err:
+            ok(False, "data/trajectories: %s" % err)
+else:
+    ok(not found, "features.trajectories is false, so data/trajectories must hold only README.md (found %s)" % ", ".join(found))
+fixture = os.path.join(ROOT, "test", "fixtures", "FORMAT-TEST-not-real-data.tdump")
+with open(fixture, encoding="utf-8") as fh:
+    parsed = traj.parse_tdump(fh.read())
+ok(parsed["direction"] == "BACKWARD" and parsed["grids"][0]["model"] == "FMTTEST" and parsed["variables"] == ["PRESSURE"], "trajectory parser: the header of the format test is misread")
+ok([t["height_m"] for t in parsed["trajectories"]] == [500.0, 1500.0] and all(len(t["points"]) == 4 for t in parsed["trajectories"]), "trajectory parser: the paths of the format test are misread")
+last = parsed["trajectories"][1]["points"][-1]
+ok(last == {"time": "2000-01-01T09:00Z", "age_h": -3.0, "lat": 10.3, "lon": -20.6, "height_m": 1440.0}, "trajectory parser: a point of the format test is misread: %s" % last)
+for name, good in (("forward_20240715_kennedy.tdump", True), ("backward_fl99_20240716.tdump", True), ("tdump", False), ("forward_2024_kennedy.tdump", False), ("backward_FL99_20240716.tdump", False)):
+    ok((traj.NAME.match(name) is not None) == good, "trajectory parser: the name rule is wrong for %s" % name)
+for bad in ("", "     1\n   GDAS1 24 7 15 0 0\n     1 SIDEWAYS OMEGA\n", parsed and open(fixture, encoding="utf-8").read().rsplit("\n", 2)[0] + "\n 1 1 0 1 1 9 0 0\n"):
+    try:
+        traj.parse_tdump(bad)
+        ok(False, "trajectory parser: a broken file was read without complaint")
+    except traj.FormatError:
+        ok(True, "")
 
 # ---- 11. the pre-game page
 def near(a, b):
