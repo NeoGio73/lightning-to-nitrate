@@ -63,6 +63,7 @@
   .modes .lbl { font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-right: 4px; }
   .modes button { font: 600 13px var(--mono); padding: 6px 10px; color: var(--ink); background: #fff; border: 1px solid #a3a79f; cursor: pointer; }
   .modes button[aria-pressed="true"] { color: #fff; background: var(--storm-2); border-color: var(--storm); }
+  body.mode-named .modes { display: none !important; }   /* the link names the course: no chips */
 
   main { padding: 6px 40px 36px; }
   section { padding: 30px 0 10px; border-top: 1px solid var(--rule); }
@@ -492,7 +493,7 @@ function skySVG(w, h, seed, wide) {
   var mode = body.getAttribute('data-mode');
   try {
     var q = new URLSearchParams(location.search);
-    if (D.modes.indexOf(q.get('mode')) >= 0) mode = q.get('mode');
+    if (D.modes.indexOf(q.get('mode')) >= 0) { mode = q.get('mode'); body.classList.add('mode-named'); }
     if (q.get('review') === '1') body.classList.add('review');
   } catch (e) { /* no URL to read: keep the default mode */ }
   var listeners = [];
