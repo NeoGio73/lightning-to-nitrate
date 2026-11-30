@@ -6,7 +6,7 @@ The title is set in `data/config.json` and nowhere else.
 
 ## Where this stands
 
-**All four modes are built** (levels P1 and P2 of `HANDOFF.md`): the start screen with its graphics check, all six stages and the summary with each mode's tasks, number tasks and the Numbers tab in the three calculating modes, the flash limit, the completion code, review marks, the paper copy for the reviewers (`print.html`), and the pre-game page linked both ways. Level P3 (sound, tuning, the storm's look) comes next.
+**All four modes are built** (levels P1 to P3 of `HANDOFF.md`): the start screen with its graphics check, all six stages and the summary with each mode's tasks, number tasks and the Numbers tab in the three calculating modes, the flash limit, the completion code, review marks, the paper copy for the reviewers (`print.html`), the pre-game page linked both ways, thunder (off by default), three tuned graphics tiers and a reduced-motion pass.
 
 | Stage | Name | What the student sees and does |
 |---|---|---|
@@ -90,13 +90,16 @@ node tools/build-print.mjs && node test/print.mjs      # the paper copy
 node tools/build-prelab.mjs && node test/prelab.mjs    # 1,106 checks on the pre-game page in a headless browser
 node tools/build.mjs && node test/flash.mjs            # the flash limit at every graphics tier
 node tools/build.mjs && node test/tool.mjs             # the tool in all four modes, by keyboard, on a desktop and a phone
+node tools/build.mjs && node tools/bench-tiers.mjs     # frames drawn per second by each graphics tier (for tuning)
 ```
 
 The browser tests need the `playwright` package (`npm install`). `npm test` runs them all; the workflow in `.github/workflows/checks.yml` runs them on every push. Run `python3 tools/check.py` before every commit.
 
-## Flashes
+## Flashes, sound and motion
 
-The tool never flashes the whole screen and never shows more than the number of flashes in one second set in `data/config.json`. A "Reduce flashes" switch in the top bar turns each flash into a slow glow; it starts on when the device is set to reduce motion.
+The tool never flashes the whole screen and never shows more than the number of flashes in one second set in `data/config.json`. A "Reduce flashes" switch in the top bar turns each flash into a slow glow; it starts on when the device is set to reduce motion. With that device setting the 3D views also stand still.
+
+Sound is off at every visit. The Sound switch in the top bar turns on thunder after each flash, made in the browser; nothing depends on hearing it.
 
 ## No student data
 

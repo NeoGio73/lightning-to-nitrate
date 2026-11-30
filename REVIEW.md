@@ -2,9 +2,9 @@
 
 Working branch: `claude/modest-tesla-ug7kg8` (the environment allowed only this branch; nothing was merged).
 
-Levels P1 and P2 of `HANDOFF.md` (section 11) are built: the whole tool in all four modes, the Numbers tab, review
-marks, the paper copy (`print.html`) and this file. Level P3 (sound, tier tuning, a reduced-motion pass, the storm's
-look) is not started. This file lists what waits for the owner and the co-author, what could not be done, and every
+All three levels of `HANDOFF.md` (section 11) are built: P1 and P2 (the whole tool in all four modes, the Numbers
+tab, review marks, the paper copy `print.html` and this file) and P3 (thunder, off by default; the three graphics
+tiers tuned; a reduced-motion pass; the storm's look). This file lists what waits for the owner and the co-author, what could not be done, and every
 decision taken where the brief did not settle a choice. The appendix at the end lists every reading, worked example
 and question of the pre-game page and every sentence of the tool's own, as text the owner has not yet read.
 
@@ -27,7 +27,7 @@ and question of the pre-game page and every sentence of the tool's own, as text 
 | `node test/trajectories.mjs` | 12 checks passed, 0 failed |
 | `node test/print.mjs` | 74 checks passed, 0 failed |
 | `node test/flash.mjs` | 44 checks passed, 0 failed |
-| `node test/tool.mjs` | about 1,160 checks passed, 0 failed, in all four modes on a desktop and two on a phone (the count moves by a few with the shuffled order task) |
+| `node test/tool.mjs` | about 1,180 checks passed, 0 failed, in all four modes on a desktop and two on a phone, with sound and reduced motion (the count moves by a few with the shuffled order task) |
 
 ## What could not be done in this build
 
@@ -81,8 +81,9 @@ In each mode, the page's promises were compared with the tool:
   the tool shows only once the rain data are loaded. Left as it is, since the data are meant to come.
 - "What you need": the calculator line and "The Numbers tab lists every value a task needs, with its unit" hold in
   intro, genchem1 and genchem2, and the tool shows the Numbers tab only there.
-- The Controls table now names the Numbers tab for the calculating courses.
-- "Sound is off until you turn it on": true, but the tool has no Sound switch until P3.
+- The Controls table now names the Numbers tab for the calculating courses, and Sound in the top bar.
+- "Sound is off until you turn it on, and nothing depends on hearing it": true. The Sound switch is in the top bar,
+  and every flash is also shown and announced in text.
 - Tries and points, the flash limit and Reduce flashes, and privacy hold in every mode.
 
 ## Points in the science text to look at (not changed)
@@ -143,11 +144,30 @@ For the owner: the three in `data/prelab.json` (`questions_for_the_reviewer.owne
 For the co-author: the questions in `data/fate.json` (`questions_for_the_reviewer`, now nine) and in
 `data/prelab.json` (`questions_for_the_reviewer.co_author`, five), at the front of `print.html`.
 
-## Left for P3
+## P3: polish
 
-Sound (thunder, off by default; the pre-game page's "What you need" already says sound is off until turned on), tuning
-of the three tiers, a reduced-motion pass (stage 5's molecules are told apart by color in the 3D view, with their
-counts in text beside it), and the look of the storm.
+- **Thunder**, off at every visit, from a Sound switch in the top bar. It is made in the browser from filtered noise,
+  so nothing is loaded; a crack and a rolling rumble after a ground flash, a later and softer one after an in-cloud
+  flash. No audio device is opened until the switch is pressed.
+- **The three tiers**, tuned with `tools/bench-tiers.mjs`, which counts the frames the tool draws. In a headless
+  browser (software rendering, 1280 × 800, so far below any real device; what matters is how the tiers compare), the
+  last run gave, in frames per second:
+
+  | Stage | High | Medium | Low |
+  |---|---|---|---|
+  | 1, the storm | 14.4 | 19.1 | 30.0 (its cap) |
+  | 2, the channel | 18.9 | 18.7 | 30.0 (its cap) |
+  | 5, above the clouds | 10.1 | 23.3 | 30.0 (its cap) |
+  | 6, the rain gauge | 60.0 | 60.0 | 30.0 (its cap) |
+
+  Stage 5's background cloud tops and stage 2's particles were trimmed to get there. On a real device the start
+  screen's check picks High only if the storm draws at 45 frames a second or more at High.
+- **Reduced motion** (the device's own setting): still particles in stages 2 and 3 with a note saying so, no storm
+  intro, still molecules and clouds in stage 5, no coasting after a drag, no transitions on the page. Reduce flashes
+  already starts on with this setting.
+- **The storm's look**: sky, horizon, beach, a thundercloud with a raised dark base, tower and anvil, a rain shaft,
+  distant clouds, and local glows along each bolt.
+- Stage 5's molecules now differ in shape as well as color, with the same shapes in the legend.
 
 ## Decisions made during the build
 
@@ -192,6 +212,11 @@ counts in text beside it), and the look of the storm.
 - Stage 6's trajectory map takes the week's lightning from `data/rain/summary.json` (`rain_week`), documented in `data/rain/README.md`.
 - The trajectory parser also accepts a minute field in the starting records, as newer endpoint files may have.
 - The README's links are relative, and the embed snippet has a placeholder address, because the tool is not served anywhere yet.
+- Thunder is synthesized, not recorded: no sound files to license or load. Its timings are display settings in `data/tool.json`.
+- Sound is off at every visit and not remembered, so that it is always off by default.
+- The low tier draws at most 30 frames a second; the high and medium tiers at most 60.
+- Every tier draws the same particles and the same molecules; tiers differ in how round, how smooth and how much scenery.
+- With reduced motion the particles stand still rather than move slowly, and a sentence in `data/tool.json` says so.
 
 <!-- text listing: start (written by tools/build-review.mjs; do not edit by hand) -->
 
