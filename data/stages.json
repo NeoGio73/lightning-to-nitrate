@@ -656,7 +656,7 @@
       "options": [
        "Lowers it: the rain becomes more acidic",
        "Raises it: the rain becomes more basic",
-       "Leaves it at exactly 7",
+       "Leaves it at exactly pH 7",
        "Removes the water"
       ],
       "answer": 0,

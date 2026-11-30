@@ -278,6 +278,18 @@
    "source": "Fowler et al., Phil. Trans. R. Soc. B 368, 20130164 (2013)",
    "status": "sourced"
   },
+  "fixation_microbes_natural": {
+   "value": 198,
+   "unit": "Tg N/year",
+   "source": "Calculated from the values named in 'from': all fixation less the human-made share and lightning's share; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "fixation_total",
+    "fixation_human",
+    "global_from_flash_rate"
+   ],
+   "note": "Natural fixation by microbes on land and in the sea. Added during the build for the summary's three bars; Fowler et al. list the parts separately."
+  },
   "florida_density": {
    "value": 244.1,
    "unit": "lightning events per square mile per year",

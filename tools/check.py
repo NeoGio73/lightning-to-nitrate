@@ -15,7 +15,7 @@ What it checks
      and the relaxation times.
   5. Two independent sets of thermodynamic data agree on the equilibrium constant within 2 %.
   6. Every calculated constant matches a fresh calculation.
-  7. Every {token} in the stage and pre-game text exists.
+  7. Every {token} in the stage, pre-game and tool text exists, and every value the tool text names.
   8. Every task is well formed, and every numeric answer matches a fresh calculation.
   9. The configuration names four modes, each with points, a code prefix and a secret.
  10. data/rain holds real snapshot files or nothing at all.
@@ -189,6 +189,7 @@ recalc = {
     "global_from_flash_rate": V["no_per_flash"] * V["global_flash_rate"] * V["seconds_per_year"] * V["molar_mass_N"] / 1e12,
     "lightning_share_of_fixation": 100 * V["global_from_flash_rate"] / V["fixation_total"],
     "energy_stored_per_flash": V["no_per_flash"] / 2 * V["dH_table"] * 1000,
+    "fixation_microbes_natural": V["fixation_total"] - V["fixation_human"] - V["global_from_flash_rate"],
 }
 for key, fresh in recalc.items():
     ok(close(V[key], fresh, 0.006), "constants.%s is %g but a fresh calculation gives %g" % (key, V[key], fresh))
@@ -234,6 +235,28 @@ for t in texts_of(stages):
     check_text(t, "stages.json")
 for t in texts_of(prelab):
     check_text(t, "prelab.json", PAGE_TOKENS | {"chapter", "book"})
+tool = load("tool.json")
+for t in texts_of(tool):
+    check_text(t, "tool.json", {"title"})
+
+
+def keys_of(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "key" and isinstance(v, str):
+                yield v
+            elif k == "range" and isinstance(v, list):
+                yield from v
+            else:
+                yield from keys_of(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from keys_of(v)
+
+
+for k in keys_of(tool):
+    ok(k in constants, "tool.json names the value %r, which is not in constants.json" % k)
+ok([r["scale"] for r in tool["cooldown"]["rates"]] == cooling["scale_choices"]["values"], "tool.json must name the cooling rates of data/cooling.json, in order")
 
 # ---- 8. tasks
 R = V["gas_constant"]
