@@ -42,7 +42,9 @@
   "code_registered": false,
   "code_note": "Same scheme as the owner's other tools. The four prefixes and secrets are new and are not yet in the instructor's private checker; set code_registered to true once they are.",
   "rain_data": false,
-  "rain_data_note": "Set to true by the build only when real snapshot files are in data/rain/. While false, stage 6 shows the published answer without the site chart."
+  "rain_data_note": "Set to true by the build only when real snapshot files are in data/rain/. While false, stage 6 shows the published answer without the site chart.",
+  "trajectories": false,
+  "trajectories_note": "Set to true only when real HYSPLIT trajectory endpoint files and their summary are in data/trajectories/ (see its README). While false, stage 5 labels its drift as an illustration and stage 6 says plainly that the paths are not loaded."
  },
  "flash_safety": {
   "max_flashes_per_second": 2,
