@@ -10,7 +10,7 @@
     "bundle": "node tools/build.mjs",
     "prelab": "node tools/build-prelab.mjs",
     "check": "python3 tools/check.py",
-    "test": "python3 tools/check.py && node test/model.mjs && node test/flash.mjs && node tools/build-prelab.mjs && node test/prelab.mjs && node tools/build.mjs && node test/tool.mjs",
+    "test": "python3 tools/check.py && node test/model.mjs && node test/trajectories.mjs && npm run build && node test/prelab.mjs && node test/flash.mjs && node test/tool.mjs",
     "serve": "node tools/serve.mjs"
   },
   "dependencies": {

@@ -38,3 +38,19 @@ export function mostInOneSecond(ts) {
 	}
 	return most;
 }
+
+// Brightness over time for one flash (fast rise, short hold, fade) and for one glow (Reduce flashes on:
+// a smooth rise and fall over one second, with no sudden change). t in seconds since the start.
+export function flashLevel(t) {
+	if (t < 0) return 0;
+	if (t < 0.04) return t / 0.04;
+	if (t < 0.12) return 1;
+	if (t < 0.7) return 1 - (t - 0.12) / 0.58;
+	return 0;
+}
+export function glowLevel(t) {
+	if (t < 0 || t > 1) return 0;
+	return 0.5 * Math.sin(Math.PI * t) * Math.sin(Math.PI * t);
+}
+export const FLASH_SECONDS = 0.7;
+export const GLOW_SECONDS = 1;
