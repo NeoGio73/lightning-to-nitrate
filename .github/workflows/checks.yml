@@ -28,15 +28,19 @@ jobs:
         run: python3 tools/check.py
       - name: The JavaScript model against the reference values
         run: node test/model.mjs
+      - name: How typed answers are read
+        run: node test/answer.mjs
       - name: The trajectory maps with the parser's format test
         run: node test/trajectories.mjs
-      - name: Build the tool and the pre-game page
+      - name: Build the tool, the pre-game page and the paper copy
         run: npm run build
-      - name: The committed pre-game page is up to date
-        run: git diff --exit-code prelab/index.html
+      - name: The committed pre-game page and paper copy are up to date
+        run: git diff --exit-code prelab/index.html print.html
+      - name: The paper copy
+        run: node test/print.mjs
       - name: The pre-game page in a browser
         run: node test/prelab.mjs
       - name: The flash limit
         run: node test/flash.mjs
-      - name: The tool in a browser, nonmajors mode, by keyboard
+      - name: The tool in a browser, all four modes, by keyboard
         run: node test/tool.mjs
