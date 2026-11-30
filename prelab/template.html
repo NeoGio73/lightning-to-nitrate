@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<!--
+  The pre-game page. Do not edit prelab/index.html: it is written by tools/build-prelab.mjs from this template
+  and the files in data/. This template holds the layout, the styles and the script of the explorers and the
+  self-check. It holds no science value: every number, range and sentence arrives in the page data below.
+  Laid out after the owner's Daughter and Triplet pre-game pages (see section 7 of HANDOFF.md).
+-->
+<style>
+  :root {
+    --paper: #eceae3; --paper-2: #f6f5f0; --ink: #1a1d22; --ink-2: #474d57; --rule: #c3c6c1;
+    --storm: #151c26; --storm-2: #2a3646; --bolt: #ffd95a; --bolt-ink: #6b5200;
+    --blue: #1f5fa8; --blue-ink: #174a85; --green: #2c6b3a; --red: #9b2a1c;
+    --term: #10151b; --t-ink: #dbe2ea; --t-dim: #93a0ae; --t-line: #33404f; --t-blue: #7fb2ff; --t-warn: #ffd95a; --t-good: #9fd6a8; --t-bad: #f0a08a;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+    --text: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+  }
+  * { box-sizing: border-box; font-variant-numeric: lining-nums; }
+  html { background: #0a0d11; }
+  body { margin: 0; background: #0a0d11 radial-gradient(ellipse at 50% 0, #1a222d 0, #0a0d11 70%) no-repeat; color: var(--ink); font: 17px/1.6 var(--text); }
+  .packet { max-width: 940px; margin: 32px auto 48px; background: var(--paper); box-shadow: 0 0 0 1px #000, 0 24px 70px rgba(0,0,0,.65); }
+
+  .masthead { position: relative; overflow: hidden; padding: 34px 40px 30px; color: #eef2f6; background: linear-gradient(180deg, #0f141b 0, var(--storm) 45%, var(--storm-2) 100%); border-bottom: 4px solid var(--bolt); }
+  .masthead .txt { position: relative; z-index: 1; max-width: 55%; }
+  .sky { position: absolute; top: 0; right: 0; bottom: 0; width: 47%; }
+  .scene, .scene svg { display: block; width: 100%; height: 100%; }
+  .scene { cursor: pointer; }
+  .sky .bolt { opacity: .62; }
+  .sky .flash { opacity: 0; }
+  .sky .cloudglow { opacity: .22; }
+  .sky.strike .bolt { animation: bolt-strike 1.4s ease-out; }
+  .sky.strike .flash { animation: sky-flash 1.1s ease-out; }
+  .sky.strike .cloudglow { animation: cloud-flash 1.4s ease-out; }
+  @keyframes bolt-strike { 0% { opacity: 0; } 4% { opacity: 1; } 22% { opacity: 1; } 100% { opacity: .62; } }
+  @keyframes sky-flash { 0% { opacity: 0; } 5% { opacity: .6; } 100% { opacity: 0; } }
+  @keyframes cloud-flash { 0% { opacity: .22; } 5% { opacity: .75; } 100% { opacity: .22; } }
+  @media (prefers-reduced-motion: reduce) { .sky.strike .bolt, .sky.strike .flash, .sky.strike .cloudglow { animation: none; } }
+  .skybtn { position: absolute; right: 10px; bottom: 12px; z-index: 2; padding: 4px 8px; font: 600 11px var(--mono); letter-spacing: .06em; color: #dbe2ea; background: rgba(10,14,19,.78); border: 1px solid #5d6d82; cursor: pointer; }
+  .skybtn[aria-pressed="false"] { color: #aab4c0; }
+  .skybtn:focus-visible { outline-color: #fff; }
+  .eyebrow { margin: 0; font: 600 12px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .masthead .eyebrow { color: #b9c4d0; }
+  .masthead .eyebrow span + span::before { content: " · "; }
+  h1 { margin: 6px 0 10px; font: 600 42px/1.1 var(--serif); }
+  .dek { margin: 0; max-width: 36em; font-size: 16.5px; color: #d3dbe4; }
+  .mast-actions { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  .mast-note { font: 13px var(--mono); color: #b9c4d0; }
+  .go { display: inline-block; padding: 10px 18px; font: 600 15px var(--mono); letter-spacing: .03em; color: #1a1400; background: var(--bolt); border: 2px solid #b8941f; text-decoration: none; }
+  .go:hover { background: #ffe58a; }
+  .go.off { color: #3d4450; background: #c9ced4; border-color: #9aa1aa; cursor: default; }
+  .next .go { color: #fff; background: var(--blue-ink); border-color: #0f2f57; }
+  .next .go:hover { background: var(--blue); }
+  .next .go.off { color: #3d4450; background: #c9ced4; border-color: #9aa1aa; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .masthead a:focus-visible { outline-color: #fff; }
+
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 12px 40px; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
+  .modes .lbl { font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-right: 4px; }
+  .modes button { font: 600 13px var(--mono); padding: 6px 10px; color: var(--ink); background: #fff; border: 1px solid #a3a79f; cursor: pointer; }
+  .modes button[aria-pressed="true"] { color: #fff; background: var(--storm-2); border-color: var(--storm); }
+
+  main { padding: 6px 40px 36px; }
+  section { padding: 30px 0 10px; border-top: 1px solid var(--rule); }
+  section.first { border-top: 0; }
+  h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 14px; font: 600 27px/1.25 var(--serif); }
+  h2 .num { align-self: center; padding: 5px 7px; border: 2px solid var(--ink); font: 700 14px/1 var(--mono); }
+  h2 .sec { font: 600 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  h3 { margin: 24px 0 8px; font: 700 13.5px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  p { margin: 10px 0; }
+  a { color: var(--blue); }
+  b, strong { font-weight: 700; }
+  sub, sup { font-size: .72em; line-height: 0; }
+  .badge { align-self: center; padding: 3px 7px; font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--bolt-ink); background: #fff3c4; border: 1px solid #c9a534; }
+
+  .notice { margin: 16px 0 0; padding: 8px 14px; border: 1px dashed #8d9299; font: 13.5px/1.5 var(--mono); color: var(--ink-2); }
+  .notice b { color: var(--ink); letter-spacing: .06em; text-transform: uppercase; font-size: 12px; }
+  .memo { margin: 6px 0 18px; padding: 18px 22px; background: var(--paper-2); border: 1px solid var(--rule); border-top: 4px solid var(--storm-2); }
+  .memo .tag { display: block; margin-bottom: 6px; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .oos { margin: 14px 0; padding: 4px 14px; border-left: 4px solid var(--blue); color: var(--ink-2); font-size: 16px; }
+  .intool { margin: 18px 0 6px; padding: 10px 14px; border-left: 4px solid #c9a534; background: rgba(255,217,90,.16); font-size: 16px; }
+  .intool .tag { display: block; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--bolt-ink); }
+  .aside { padding: 2px 12px; border-left: 3px solid var(--rule); color: var(--ink-2); font-size: 15.5px; }
+
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 6px; padding: 0; list-style: none; }
+  .route a { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; height: 100%; padding: 10px 12px; color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule); text-decoration: none; line-height: 1.35; }
+  .route a:hover { border-color: var(--ink); }
+  .route .rn { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ink); font: 700 13px var(--mono); }
+  .route b { display: block; font-size: 16px; }
+  .route small { display: block; font: 12px/1.45 var(--mono); color: var(--ink-2); }
+
+  .tablewrap { margin: 14px 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.45; }
+  caption { caption-side: top; text-align: left; padding: 0 0 6px; font: 700 12.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  th { font: 600 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+  td.n { white-space: nowrap; }
+  kbd { padding: 1px 6px; font: 600 13px var(--mono); background: #fff; border: 1px solid #8f9399; border-bottom-width: 2px; border-radius: 3px; white-space: nowrap; }
+  ul.plain { margin: 8px 0; padding-left: 22px; }
+  ul.plain li { margin: 5px 0; }
+
+  .eq { margin: 12px 0 8px; font: 24px/1.4 var(--text); text-align: center; }
+  .eq.words { font-size: 17px; font-style: italic; }
+  ul.eqs { margin: 10px 0; padding: 0; list-style: none; }
+  ul.eqs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 2px; border-bottom: 1px solid var(--rule); font-size: 18px; }
+  ul.eqs small { font: 12.5px var(--mono); color: var(--ink-2); align-self: center; }
+  .worked { margin: 16px 0; padding: 12px 16px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .worked h4 { margin: 0 0 6px; font: 700 12.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .worked ol { margin: 0; padding-left: 22px; }
+  .worked li { margin: 4px 0; }
+  figure { margin: 18px 0; }
+  figcaption { margin-top: 6px; font-size: 14.5px; color: var(--ink-2); }
+  .fig { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+  .fig .cell { flex: 1 1 150px; padding: 12px; text-align: center; background: var(--paper-2); border: 1px solid var(--rule); }
+  .fig .big { display: block; font: 30px/1.2 var(--text); }
+  .fig .cap { display: block; font: 13px var(--mono); color: var(--ink-2); }
+  .fig .arrow { flex: 0 0 auto; display: grid; place-items: center; text-align: center; font: 12px/1.3 var(--mono); color: var(--ink-2); }
+  .fig .arrow b { display: block; font: 22px/1 var(--text); color: var(--ink); }
+  .fig svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+
+  /* values that still wait for a check: marked only when review marks are on */
+  body.review .v[data-s]::after { content: "†"; color: var(--red); font-weight: 700; }
+  body.review .revnote { display: block; }
+  .revnote { display: none; margin: 6px 0; padding: 4px 10px; font: 13px/1.5 var(--mono); color: var(--red); border-left: 3px solid var(--red); }
+
+  /* explorers: instrument panels */
+  .explorer { margin: 22px 0 10px; color: var(--t-ink); background: var(--term); border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--t-line); font: 14px/1.55 var(--mono); }
+  .explorer > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 9px 14px; border-bottom: 1px solid var(--t-line); }
+  .explorer > header b { color: var(--t-warn); letter-spacing: .04em; }
+  .explorer > header span { color: var(--t-dim); }
+  .explorer .body { padding: 12px 14px 14px; }
+  .explorer p { margin: 8px 0; }
+  .explorer .help { color: var(--t-dim); font-size: 13px; }
+  .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
+  .ctrl .lbl { min-width: 9.5em; color: var(--t-dim); }
+  .ctrl output { min-width: 7.5em; color: #fff; text-align: right; }
+  .explorer button, .explorer input { font: inherit; color: var(--t-ink); background: #161c23; border: 1px solid #4a5665; padding: 6px 11px; border-radius: 0; }
+  .explorer button { cursor: pointer; text-align: left; }
+  .explorer button:hover { border-color: #93a0ae; }
+  .explorer button[aria-pressed="true"] { color: #fff; background: #1d2f4a; border-color: var(--t-blue); }
+  .explorer :focus-visible { outline: 2px solid var(--t-blue); outline-offset: 2px; }
+  .explorer input[type="range"] { flex: 1; min-width: 160px; padding: 0; accent-color: var(--t-blue); background: none; border: 0; }
+  .readout { min-height: 3.2em; margin-top: 10px; padding: 6px 10px; border-left: 3px solid var(--t-blue); }
+  .readout .big { color: #fff; font-size: 15.5px; }
+  .readout .ok { color: var(--t-good); }
+  .readout .no { color: var(--t-bad); }
+  .bars .row { display: grid; grid-template-columns: 10.5em 1fr 10em; gap: 10px; align-items: center; margin: 7px 0; }
+  .bars .track { position: relative; height: 16px; background: #0a0e12; border: 1px solid var(--t-line); }
+  .bars .fill { height: 100%; width: 0; background: var(--t-blue); }
+  .bars .fill.alt { background: repeating-linear-gradient(-45deg, var(--t-warn) 0 6px, #b8941f 6px 12px); }
+  .bars .fill.dim { background: repeating-linear-gradient(90deg, #6f7f91 0 3px, #44505e 3px 6px); }
+  .bars .band { position: absolute; top: 0; bottom: 0; background: rgba(159,214,168,.28); border-left: 1px solid var(--t-good); border-right: 1px solid var(--t-good); }
+  .bars .mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #fff; }
+  .bars .mark.fixed { background: var(--t-dim); }
+  .bars .mark.you { background: var(--t-warn); width: 5px; margin-left: -2px; }
+  .bars .v { text-align: right; color: #fff; white-space: nowrap; }
+  .scale-ends { display: flex; justify-content: space-between; color: var(--t-dim); font-size: 12.5px; }
+  .outs { margin: 8px 0 0; padding: 0; list-style: none; }
+  .outs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 4px 0; border-bottom: 1px solid #232c37; }
+  .outs li b { color: #fff; font-weight: 600; }
+  .print-only { display: none; }
+
+  /* self-check */
+  .quiz { margin: 10px 0; padding: 0; list-style: none; }
+  .quiz > li { margin: 0 0 14px; padding: 14px 16px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .q-tag { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .q-text { margin: 4px 0 10px; font-weight: 700; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .options button { padding: 8px 12px; text-align: left; font: 15.5px/1.4 var(--text); color: var(--ink); background: #fff; border: 1px solid #a3a79f; cursor: pointer; }
+  .options button:hover { border-color: var(--ink); }
+  .options button[data-state="right"] { background: #e2eee0; border-color: var(--green); border-width: 2px; }
+  .options button[data-state="wrong"] { background: #f4e1db; border-color: var(--red); border-style: dashed; }
+  body.review .options button[data-right="1"] { border-color: var(--green); border-width: 2px; }
+  body.review .options button[data-right="1"]::after { content: " ✓"; color: var(--green); font-weight: 700; }
+  .feedback { min-height: 1.3em; margin: 8px 0 0; font-size: 15.5px; }
+  .feedback .right { color: var(--green); font-weight: 700; }
+  .feedback .wrong { color: var(--red); font-weight: 700; }
+  .score { margin: 6px 0 0; font: 600 15px var(--mono); }
+
+  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 8px; padding: 16px 18px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .next p { margin: 0; }
+  .sources { font-size: 14px; color: var(--ink-2); }
+  .sources ol { padding-left: 24px; }
+  .sources li { margin: 4px 0; overflow-wrap: anywhere; }
+  .fine { font-size: 14px; color: var(--ink-2); }
+  .reviewer { margin: 14px 0 0; font: 13px var(--mono); color: var(--ink-2); }
+
+  /* one mode at a time */
+  body[data-mode="nonmajors"] .only:not(.m-nonmajors), body[data-mode="intro"] .only:not(.m-intro),
+  body[data-mode="genchem1"] .only:not(.m-genchem1), body[data-mode="genchem2"] .only:not(.m-genchem2) { display: none !important; }
+  body:not(.js) .js-only { display: none !important; }
+  body.js .nojs-only { display: none !important; }
+
+  @media (max-width: 980px) { .packet { margin: 0; } }
+  @media (max-width: 760px) { .route { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .masthead { display: flex; flex-direction: column; padding: 0 16px 20px; }
+    .masthead .txt { max-width: none; }
+    .sky { position: relative; order: -1; width: auto; height: 150px; margin: 0 -16px 14px; }
+    h1 { font-size: 31px; }
+    .modes { padding: 10px 16px; }
+    main { padding: 0 16px 28px; }
+    h2 { font-size: 23px; }
+    .eq { font-size: 20px; }
+    .memo { padding: 14px; }
+    .ctrl .lbl { flex-basis: 100%; min-width: 0; }
+    .bars .row { grid-template-columns: 1fr 9.5em; }
+    .bars .row .name { grid-column: 1 / -1; }
+  }
+  @media (max-width: 460px) { .route { grid-template-columns: 1fr; } }
+  @media print {
+    html, body { background: #fff; }
+    body { font-size: 11.5pt; }
+    .packet { max-width: none; margin: 0; box-shadow: none; background: #fff; }
+    .masthead { color: #000; background: none; border-bottom: 2px solid #000; padding: 0 0 12px; }
+    .sky, .modes, .go, .reviewer, .notice { display: none; }
+    .masthead .txt { max-width: none; }
+    .masthead .eyebrow, .mast-note, .dek { color: #333; }
+    main { padding: 0; }
+    section { break-inside: auto; }
+    h2, h3, .worked, .quiz > li, figure, table { break-inside: avoid; }
+    .explorer { color: #000; background: none; box-shadow: none; border: 1px solid #666; }
+    .explorer > header b, .explorer > header span { color: #000; }
+    .explorer .body { display: none; }
+    .print-only { display: block; padding: 6px 14px; font: 10pt var(--mono); }
+    .memo, .worked, .quiz > li, .next, .route a, .fig .cell { background: none; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body data-mode="@@DEFAULT_MODE@@">
+<div class="packet">
+@@BODY@@
+</div>
+<script id="page-data" type="application/json">@@DATA@@</script>
+<script id="bolt-lib">
+/* The storm on the cover. Nothing here touches the page: tools/build-prelab.mjs runs the same two functions
+   to draw the picture that is shown when JavaScript is off. A bolt is a random walk from the cloud base to
+   the ground (each segment is split and its midpoint pushed sideways, six times over) with forks that leave
+   the main channel and die out in the air. The same seed always gives the same bolt. */
+function makeBolt(w, h, seed, wide) {
+  var s = seed >>> 0;
+  function rnd() { s = (s + 0x6D2B79F5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function walk(x0, y0, x1, y1, rough, levels) {
+    var pts = [[x0, y0], [x1, y1]], disp = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) * rough;
+    for (var i = 0; i < levels; i++) {
+      var next = [pts[0]];
+      for (var j = 1; j < pts.length; j++) {
+        var a = pts[j - 1], b = pts[j], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1, o = (rnd() - 0.5) * disp;
+        next.push([(a[0] + b[0]) / 2 - dy / l * o, (a[1] + b[1]) / 2 + dx / l * o], b);
+      }
+      pts = next; disp *= 0.55;
+    }
+    return pts;
+  }
+  var top = Math.round(h * 0.09), ground = h - 9;
+  var x0 = w * ((wide ? 0.5 : 0.25) + rnd() * (wide ? 0.32 : 0.5));
+  var x1 = Math.max(w * (wide ? 0.38 : 0.08), Math.min(w * 0.93, x0 + (rnd() - 0.5) * Math.min(w, h * 1.4) * 0.5));
+  var main = walk(x0, top, x1, ground, 0.2, 6), forks = [[], []];
+  function fork(from, depth) {
+    var n = depth ? 1 + (rnd() < 0.35 ? 1 : 0) : 3 + Math.floor(rnd() * 3);
+    for (var k = 0; k < n; k++) {
+      var i = Math.floor(from.length * (0.1 + rnd() * 0.6)), p = from[i], q = from[Math.min(from.length - 1, i + 5)];
+      var ang = Math.atan2(q[1] - p[1], q[0] - p[0]) + (rnd() < 0.5 ? -1 : 1) * (0.3 + rnd() * 0.55);
+      var len = (ground - p[1]) * (0.28 + rnd() * 0.32) / (depth + 1);
+      var ex = Math.max(4, Math.min(w - 4, p[0] + Math.cos(ang) * len)), ey = Math.min(ground - 8, Math.max(p[1] + 8, p[1] + Math.sin(ang) * len));
+      var b = walk(p[0], p[1], ex, ey, 0.18, 4);
+      forks[depth].push(b);
+      if (!depth && rnd() < 0.65) fork(b, 1);
+    }
+  }
+  fork(main, 0);
+  return { main: main, forks: forks, top: [x0, top], foot: [x1, ground], rnd: rnd };
+}
+function skySVG(w, h, seed, wide) {
+  var b = makeBolt(w, h, seed, wide), rnd = b.rnd, i, x;
+  function d(pts) { var o = ''; for (var k = 0; k < pts.length; k++) o += (k ? 'L' : 'M') + pts[k][0].toFixed(1) + ' ' + pts[k][1].toFixed(1); return o; }
+  function all(list) { var o = ''; for (var k = 0; k < list.length; k++) o += d(list[k]); return o; }
+  var main = d(b.main), f1 = all(b.forks[0]), f2 = all(b.forks[1]), tones = ['#0b0f15', '#19222e', '#263347'], clouds = '', lit = '';
+  for (i = 0; i < 11; i++) clouds += '<ellipse cx="' + (w * i / 10 + (rnd() - 0.5) * 40).toFixed(0) + '" cy="' + (h * 0.02 + rnd() * h * 0.11).toFixed(0) + '" rx="' + (50 + rnd() * 60).toFixed(0) + '" ry="' + (14 + rnd() * 18).toFixed(0) + '" fill="' + tones[i % 3] + '"/>';
+  for (i = 0; i < 5; i++) lit += '<ellipse cx="' + (b.top[0] + (rnd() - 0.5) * 150).toFixed(0) + '" cy="' + (b.top[1] - 6 + rnd() * 16).toFixed(0) + '" rx="' + (28 + rnd() * 46).toFixed(0) + '" ry="' + (9 + rnd() * 12).toFixed(0) + '"/>';
+  var g = 'M0 ' + h; for (x = 0; x <= w + 12; x += 12) g += 'L' + x + ' ' + (h - 5 - rnd() * 5).toFixed(1); g += 'L' + w + ' ' + h + 'Z';
+  var cx = ((b.top[0] + b.foot[0]) / 2).toFixed(0), cy = ((b.top[1] + b.foot[1]) / 2).toFixed(0), r = Math.max(90, Math.min(w, h) * 0.8).toFixed(0);
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+    '<defs><filter id="sky-glow" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<filter id="sky-soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>' +
+    '<filter id="sky-haze" x="-40%" y="-120%" width="180%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>' +
+    '<radialGradient id="sky-flash"><stop offset="0" stop-color="#cfdcff" stop-opacity=".85"/><stop offset=".45" stop-color="#9fb4ff" stop-opacity=".3"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="sky-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity="1"/></linearGradient>' +
+    '<mask id="sky-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"><rect width="' + w + '" height="' + h + '" fill="url(#sky-fade)"/></mask></defs>' +
+    '<g' + (wide ? ' mask="url(#sky-mask)"' : '') + '>' +
+    '<circle class="flash" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#sky-flash)"/>' +
+    '<g filter="url(#sky-soft)">' + clouds + '</g>' +
+    '<g class="cloudglow" fill="#b4c4ff" filter="url(#sky-haze)">' + lit + '</g>' +
+    '<g class="bolt" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="' + main + f1 + f2 + '" stroke="#7f9cff" stroke-opacity=".75" stroke-width="9" filter="url(#sky-glow)"/>' +
+    '<path d="' + f2 + '" stroke="#c9d6ff" stroke-opacity=".7" stroke-width="1.3"/>' +
+    '<path d="' + f1 + '" stroke="#d6e0ff" stroke-opacity=".9" stroke-width="2.2"/>' +
+    '<path d="' + main + '" stroke="#dbe5ff" stroke-width="4.4"/>' +
+    '<path d="' + f1 + '" stroke="#fff" stroke-width=".9"/>' +
+    '<path class="core" d="' + main + '" stroke="#fff" stroke-width="2"/>' +
+    '<ellipse cx="' + b.foot[0].toFixed(0) + '" cy="' + b.foot[1] + '" rx="16" ry="5" fill="#eef3ff" filter="url(#sky-glow)"/></g>' +
+    '<path d="' + g + '" fill="#06090d"/></g></svg>';
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('page-data').textContent);
+  var body = document.body;
+  body.classList.add('js');
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, attrs, html) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  var nf = function (v, d) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var pct = function (v) { return v < 0.001 ? (v === 0 ? '0%' : 'less than 0.001%') : nf(v, v < 0.1 ? 3 : v < 10 ? 2 : 1) + '%'; };
+
+  /* ---- mode ---- */
+  var mode = body.getAttribute('data-mode');
+  try {
+    var q = new URLSearchParams(location.search);
+    if (D.modes.indexOf(q.get('mode')) >= 0) mode = q.get('mode');
+    if (q.get('review') === '1') body.classList.add('review');
+  } catch (e) { /* no URL to read: keep the default mode */ }
+  var listeners = [];
+  function setMode(m, quiet) {
+    mode = m;
+    body.setAttribute('data-mode', m);
+    Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
+    Array.prototype.forEach.call(document.querySelectorAll('a.go[data-href]'), function (a) { a.setAttribute('href', a.getAttribute('data-href') + '?mode=' + m); });
+    listeners.forEach(function (f) { f(); });
+    if (!quiet) { try { history.replaceState(null, '', '?mode=' + m + (body.classList.contains('review') ? '&review=1' : '')); } catch (e) { /* not allowed here */ } }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.modes button'), function (b) {
+    b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+  });
+  var rev = $('review-toggle');
+  if (rev) { rev.checked = body.classList.contains('review'); rev.addEventListener('change', function () { body.classList.toggle('review', rev.checked); }); }
+  var calc = function () { return D.calc[mode]; };
+
+  /* ---- the storm on the cover ----
+     One flash for each strike, never more than D.flash.max_per_second strikes in a second, a switch that
+     stops it, no strikes by themselves when the device asks for reduced motion, and none while the cover
+     is off the screen. Only the bolt and the air around it brighten; the page never flashes. */
+  var sky = $('sky'), scene = $('scene'), skyToggle = $('sky-toggle');
+  if (sky && scene && skyToggle) {
+    var minGap = 1100 / D.flash.max_per_second, lastStrike = -1e9, skyTimer = null, auto = false, onScreen = true;
+    var seed = (Date.now() % 100000) + 1, still = false;
+    try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* no media queries: treat as normal motion */ }
+    sky.__times = [];
+    var drawSky = function (flash) {
+      var w = scene.clientWidth, h = scene.clientHeight;
+      if (!w || !h) return;
+      scene.innerHTML = skySVG(w, h, seed, window.getComputedStyle(sky).position === 'absolute');
+      sky.classList.remove('strike');
+      if (flash) { void sky.offsetWidth; sky.classList.add('strike'); }
+    };
+    var strike = function () {
+      var now = performance.now();
+      if (now - lastStrike < minGap) return;
+      lastStrike = now; seed++;
+      sky.__times.push(now); sky.setAttribute('data-strikes', String(sky.__times.length));
+      drawSky(true);
+    };
+    var schedule = function () {
+      clearTimeout(skyTimer);
+      if (auto) skyTimer = setTimeout(function () { if (onScreen && !document.hidden) strike(); schedule(); }, 9000 + Math.random() * 7000);
+    };
+    var setAuto = function (on) {
+      auto = on;
+      skyToggle.setAttribute('aria-pressed', String(on));
+      skyToggle.textContent = 'Lightning: ' + (on ? 'on' : 'off');
+      sky.setAttribute('data-auto', on ? 'on' : 'off');
+      schedule();
+    };
+    scene.addEventListener('click', strike);
+    skyToggle.addEventListener('click', function () { setAuto(!auto); if (auto) strike(); });
+    try { new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; }).observe(sky); } catch (e) { /* older browser: keep striking */ }
+    var resizeTimer = null;
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { drawSky(false); }, 150); });
+    sky.setAttribute('data-strikes', '0');
+    drawSky(false);
+    setAuto(!still);
+    if (!still) setTimeout(strike, 700);
+  }
+
+  /* ---- small builders for the explorers ---- */
+  function slider(host, id, label, c, unit, digits) {
+    var row = el('div', { 'class': 'ctrl' });
+    row.appendChild(el('label', { 'class': 'lbl', 'for': id }, label));
+    var inp = el('input', { type: 'range', id: id, min: c.min, max: c.max, step: c.step, value: c.start });
+    var out = el('output', { 'for': id });
+    row.appendChild(inp); row.appendChild(out); host.appendChild(row);
+    var show = function () { out.textContent = nf(inp.value, digits) + ' ' + unit; inp.setAttribute('aria-valuetext', out.textContent); };
+    inp.addEventListener('input', show); show();
+    return inp;
+  }
+  function bar(host, name, cls) {
+    var row = el('div', { 'class': 'row' });
+    row.appendChild(el('span', { 'class': 'name' }, name));
+    var track = el('div', { 'class': 'track' }), fill = el('div', { 'class': 'fill' + (cls ? ' ' + cls : '') }), v = el('span', { 'class': 'v' });
+    track.appendChild(fill); row.appendChild(track); row.appendChild(v); host.appendChild(row);
+    return { set: function (frac, text) { fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%'; v.textContent = text; }, track: track };
+  }
+  function readout(host, id) { var r = el('div', { 'class': 'readout', id: id, 'aria-live': 'polite' }); host.appendChild(r); return r; }
+  var X = {};
+
+  /* ---- 1. break and make ---- */
+  X.break_and_make = function (host, x) {
+    var on = {}, group = el('div', { 'class': 'ctrl', role: 'group', 'aria-label': 'Steps' });
+    host.appendChild(group);
+    var total = x.steps.reduce(function (s, st) { return s + (st.sign > 0 ? st.energy : 0); }, 0);
+    var bars = el('div', { 'class': 'bars' }); host.appendChild(bars);
+    var b = bar(bars, 'Energy taken in', 'alt');
+    var out = readout(host, 'x-' + x.id + '-out');
+    function draw() {
+      var sum = 0, n = 0;
+      x.steps.forEach(function (st) { if (on[st.key]) { sum += st.sign * st.energy; n++; } });
+      b.set(sum / total, nf(Math.abs(sum), 0) + ' kJ');
+      var word = sum >= 0 ? 'taken in' : 'given out';
+      var s = '<span class="big">Running total: ' + nf(Math.abs(sum), 0) + ' kJ ' + word + '.</span>';
+      if (n === 0) s = '<span class="big">0 kJ.</span> ' + x.says.start;
+      if (n === x.steps.length) s = '<span class="big">Net: ' + nf(sum, 0) + ' kJ taken in for every 2 mol of NO.</span><br>' + x.says.all;
+      out.innerHTML = s;
+    }
+    x.steps.forEach(function (st) {
+      var btn = el('button', { type: 'button', 'aria-pressed': 'false', 'data-step': st.key }, st.label + ' (' + (st.sign > 0 ? '+' : '−') + nf(st.energy, 0) + ' kJ)');
+      btn.addEventListener('click', function () { on[st.key] = !on[st.key]; btn.setAttribute('aria-pressed', String(!!on[st.key])); draw(); });
+      group.appendChild(btn);
+    });
+    draw();
+  };
+
+  /* ---- 2. where the balance sits ---- */
+  X.balance_slider = function (host, x) {
+    var T = slider(host, 'x-' + x.id + '-T', 'Temperature', x.controls.T_K, 'K', 0);
+    var bars = el('div', { 'class': 'bars' }); host.appendChild(bars);
+    var names = { N2: 'N<sub>2</sub>', O2: 'O<sub>2</sub>', NO: 'NO', O: 'O atoms', N: 'N atoms' }, bs = {};
+    ['N2', 'O2', 'NO', 'O', 'N'].forEach(function (k) { bs[k] = bar(bars, names[k], k === 'NO' ? 'alt' : ''); });
+    var mag = bar(bars, 'NO, magnified ×' + x.controls.magnify_NO, 'alt');
+    var row = el('div', { 'class': 'ctrl' }), btn = el('button', { type: 'button', id: 'x-' + x.id + '-check' }, 'Is this the most NO?');
+    row.appendChild(btn); host.appendChild(row);
+    var out = readout(host, 'x-' + x.id + '-out'), verdict = '';
+    function draw() {
+      var r = x.rows[String(Number(T.value))];
+      ['N2', 'O2', 'NO', 'O', 'N'].forEach(function (k) { bs[k].set(r[k] / 100, pct(r[k])); });
+      mag.set(r.NO * x.controls.magnify_NO / 100, pct(r.NO));
+      out.innerHTML = '<span class="big">At ' + nf(T.value, 0) + ' K, ' + pct(r.NO) + ' of the particles are NO.</span>' + (verdict ? '<br>' + verdict : '');
+    }
+    T.addEventListener('input', function () { verdict = ''; draw(); });
+    btn.addEventListener('click', function () {
+      var d = Number(T.value) - x.peak_T;
+      verdict = Math.abs(d) <= x.controls.peak_within_K ? '<span class="ok">' + x.says.peak_yes + '</span>'
+        : '<span class="no">' + (d < 0 ? x.says.hotter : x.says.cooler) + '</span>';
+      draw();
+    });
+    draw();
+  };
+
+  /* ---- 3. race the cooling ---- */
+  X.cooling_race = function (host, x) {
+    var group = el('div', { 'class': 'ctrl', role: 'group', 'aria-label': 'How fast the channel cools' }); host.appendChild(group);
+    var bars = el('div', { 'class': 'bars' }); host.appendChild(bars);
+    var top = bar(bars, 'Most the balance allows', 'dim'), left = bar(bars, 'NO left when cold', 'alt');
+    var out = readout(host, 'x-' + x.id + '-out'), btns = [];
+    function pick(i) {
+      var c = x.choices[i];
+      btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
+      top.set(1, x.peak_x_text); left.set(c.left / x.peak_x, pct(c.left));
+      out.innerHTML = '<span class="big">' + c.label + ': ' + pct(c.left) + ' of the heated air is still NO when it is cold.</span><br>' + x.says.after;
+    }
+    x.choices.forEach(function (c, i) {
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', 'data-scale': c.scale }, c.label);
+      b.addEventListener('click', function () { pick(i); }); group.appendChild(b); btns.push(b);
+    });
+    pick(0);
+  };
+
+  /* ---- 4. one flash, one year ---- */
+  X.scale_up = function (host, x) {
+    var n = slider(host, 'x-' + x.id + '-n', 'NO in one flash', x.controls.no_mol, 'mol', 0);
+    var outs = el('ul', { 'class': 'outs' }); host.appendChild(outs);
+    var bars = el('div', { 'class': 'bars' }); host.appendChild(bars);
+    var b = bar(bars, 'Nitrogen fixed in a year', 'alt');
+    var band = el('div', { 'class': 'band', title: 'published range' });
+    band.style.left = x.low / x.controls.bar_max_Tg * 100 + '%'; band.style.width = (x.high - x.low) / x.controls.bar_max_Tg * 100 + '%';
+    b.track.appendChild(band);
+    host.appendChild(el('div', { 'class': 'scale-ends' }, '<span>0 Tg N/year</span><span>shaded: the published range, ' + x.range_text + '</span><span>' + x.controls.bar_max_Tg + ' Tg N/year</span>'));
+    var out = readout(host, 'x-' + x.id + '-out');
+    function draw() {
+      var mol = Number(n.value), kg = mol * x.M_N / 1000, perS = kg * x.rate, tg = mol * x.rate * x.year_s * x.M_N / 1e12;
+      outs.innerHTML = '<li><span>Nitrogen in one flash</span><b>' + nf(kg, 1) + ' kg</b></li><li><span>Fixed worldwide each second</span><b>' + nf(perS, 0) + ' kg/s</b></li><li><span>Fixed worldwide each year</span><b>' + nf(tg, 2) + ' Tg N/year</b></li>';
+      b.set(tg / x.controls.bar_max_Tg, nf(tg, 2) + ' Tg');
+      var inside = tg >= x.low && tg <= x.high;
+      out.innerHTML = '<span class="big">' + nf(mol, 0) + ' mol of NO in each flash adds up to ' + nf(tg, 2) + ' Tg N/year.</span><br>' +
+        (inside ? '<span class="ok">' + x.says.inside + '</span>' : '<span class="no">' + x.says.outside + '</span>');
+    }
+    n.addEventListener('input', draw); draw();
+  };
+
+  /* ---- 5. acid in a raindrop ---- */
+  X.acid_drop = function (host, x) {
+    var n = slider(host, 'x-' + x.id + '-n', 'Nitric acid added', x.controls.nitric_umol_per_L, 'µmol/L', 0);
+    var lo = x.controls.scale[0], hi = x.controls.scale[1], pos = function (p) { return (p - lo) / (hi - lo) * 100 + '%'; };
+    var bars = el('div', { 'class': 'bars' }); host.appendChild(bars);
+    var b = bar(bars, 'pH scale', '');
+    var mk = function (cls, p) { var m = el('div', { 'class': 'mark ' + cls }); m.style.left = pos(p); b.track.appendChild(m); return m; };
+    mk('fixed', x.pure); mk('fixed', x.clean); var you = mk('you', x.clean);
+    host.appendChild(el('div', { 'class': 'scale-ends' }, '<span>pH ' + lo + ' · more acidic</span><span>grey marks: clean rain, ' + x.clean_text + ', and pure water, ' + x.pure_text + '</span><span>pH ' + hi + '</span>'));
+    var out = readout(host, 'x-' + x.id + '-out');
+    host.appendChild(el('p', { 'class': 'help' }, x.says.range_note));
+    var h0 = Math.pow(10, -x.clean);
+    function draw() {
+      var N = Number(n.value) * 1e-6, h = (N + Math.sqrt(N * N + 4 * h0 * h0)) / 2, p = -Math.log(h) / Math.LN10;
+      you.style.left = pos(p); b.set(0, 'pH ' + nf(p, 2));
+      var word = ''; x.controls.words.forEach(function (w) { if (Number(n.value) >= w.from) word = w.word; });
+      out.innerHTML = '<span class="big">Nitric acid added: ' + nf(n.value, 0) + ' µmol/L' + (calc() ? '' : ' (' + word + ')') + '. The rain is pH ' + nf(p, 2) + '.</span><br>' +
+        (N === 0 ? x.says.zero : x.says.more);
+    }
+    n.addEventListener('input', draw); listeners.push(draw); draw();
+  };
+
+  /* ---- 6. how much came down? ---- */
+  X.deposition = function (host, x) {
+    var c = slider(host, 'x-' + x.id + '-c', 'Nitrate in the rain', x.controls.nitrate_mg_per_L, 'mg/L', 1);
+    var r = slider(host, 'x-' + x.id + '-r', 'Rainfall', x.controls.rain_mm, 'mm', 0);
+    var outs = el('ul', { 'class': 'outs' }); host.appendChild(outs);
+    var out = readout(host, 'x-' + x.id + '-out');
+    host.appendChild(el('p', { 'class': 'help' }, x.says.range_note));
+    function draw() {
+      var mg = Number(c.value) * Number(r.value), kg = mg * 0.01, asN = mg * x.M_N / x.M_NO3;
+      outs.innerHTML = '<li><span>Nitrate on each square meter</span><b>' + nf(mg, 1) + ' mg</b></li><li><span>The same, on each hectare</span><b>' + nf(kg, 2) + ' kg</b></li>' +
+        (calc() ? '<li><span>As nitrogen, on each square meter</span><b>' + nf(asN, 1) + ' mg</b></li>' : '');
+      out.innerHTML = '<span class="big">' + nf(c.value, 1) + ' mg/L × ' + nf(r.value, 0) + ' mm of rain = ' + nf(mg, 1) + ' mg of nitrate on each square meter.</span><br>' + nf(r.value, 0) + ' mm of rain is ' + nf(r.value, 0) + ' L of water on each square meter.';
+    }
+    c.addEventListener('input', draw); r.addEventListener('input', draw); listeners.push(draw); draw();
+  };
+
+  D.explorers.forEach(function (x) { var host = $('x-' + x.id); if (host && X[x.id]) X[x.id](host, x); });
+
+  /* ---- self-check ---- */
+  var quiz = $('quiz'), score = $('quiz-score');
+  function buildQuiz() {
+    quiz.innerHTML = '';
+    var qs = D.questions.filter(function (q) { return q.modes.indexOf(mode) >= 0; }), done = {}, n = 0;
+    qs.forEach(function (q, i) {
+      var li = el('li', { 'data-q': q.id });
+      li.appendChild(el('div', { 'class': 'q-tag' }, 'Question ' + (i + 1) + ' · Stage ' + q.stage));
+      li.appendChild(el('p', { 'class': 'q-text', id: 'q-' + q.id }, q.prompt));
+      var opts = el('div', { 'class': 'options', role: 'group', 'aria-labelledby': 'q-' + q.id });
+      var order = q.options.map(function (_, j) { return j; });
+      for (var a = order.length - 1; a > 0; a--) { var k = Math.floor(Math.random() * (a + 1)), t = order[a]; order[a] = order[k]; order[k] = t; }
+      var fb = el('p', { 'class': 'feedback', 'aria-live': 'polite' });
+      order.forEach(function (j) {
+        var b = el('button', { type: 'button', 'data-right': j === q.answer ? '1' : '0' }, q.options[j]);
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(opts.children, function (o) { o.removeAttribute('data-state'); });
+          var right = j === q.answer;
+          b.setAttribute('data-state', right ? 'right' : 'wrong');
+          fb.innerHTML = right ? '<span class="right">Right.</span> ' + q.why : '<span class="wrong">Not that one.</span> Try another.';
+          if (right && !done[q.id]) { done[q.id] = 1; n++; }
+          score.textContent = n + ' of ' + qs.length + ' answered right so far. Nothing is recorded.';
+        });
+        opts.appendChild(b);
+      });
+      li.appendChild(opts); li.appendChild(fb);
+      li.appendChild(el('p', { 'class': 'revnote' }, 'Answer: ' + q.options[q.answer] + '. ' + q.why));
+      quiz.appendChild(li);
+    });
+    score.textContent = '0 of ' + qs.length + ' answered right so far. Nothing is recorded.';
+  }
+  listeners.push(buildQuiz);
+  setMode(mode, true);
+})();
+</script>
+</body>
+</html>
