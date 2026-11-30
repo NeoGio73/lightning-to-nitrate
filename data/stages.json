@@ -1,0 +1,937 @@
+{
+ "_about": {
+  "what": "The six stages: what each shows, the points it must make, and the tasks in each mode.",
+  "tokens": "A name in braces, such as {no_per_flash}, is replaced by that entry's value and unit from data/constants.json. {peak_temperature} is the range in data/cooling.json.",
+  "task_types": {
+   "choice": "one right option; 'answer' is its position counting from 0; shuffle the options when shown",
+   "find": "the student sets a control within 'tolerance' of the target value",
+   "order": "the student arranges 'items'; the order given here is the right one; shuffle when shown",
+   "number": "typed answer with a unit; right if within 'tolerance_percent' of 'answer'"
+  },
+  "rule": "A wrong answer gives the hint if there is one and another try. After three tries, show 'why' (and 'worked' for a number task) and let the student go on.",
+  "status_of_text": "Prompts and explanations for mode nonmajors were written for this brief and have not been read by the owner. Those for the other three modes are drafts.",
+  "provisional": "Stages marked provisional (5 and 6) belong to the environmental chemist who co-authors the project. Build them so that every value and sentence can change without touching code.",
+  "say": "Each stage's 'say' list is shown one sentence at a time. A plain string is shown in every mode; an object with 'text' and 'modes' is shown only in the modes it names."
+ },
+ "stages": [
+  {
+   "id": "storm",
+   "number": 1,
+   "title": "The storm",
+   "scene": "A Florida summer afternoon. Sea breezes from the two coasts meet over the peninsula, the air rises, a thundercloud grows and charges. The student triggers a flash.",
+   "say": [
+    "Air is mostly nitrogen ({air_N2}) and oxygen ({air_O2}).",
+    "The two atoms of N2 are held by a triple bond of {bond_N2}, one of the strongest bonds there is, so N2 and O2 sit side by side without reacting.",
+    "A lightning channel reaches {peak_temperature} for a moment.",
+    "Florida is at or near the top of the states for lightning: {florida_density}."
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s1_air",
+      "type": "choice",
+      "prompt": "Air is mostly which two gases?",
+      "options": [
+       "Nitrogen and oxygen",
+       "Oxygen and carbon dioxide",
+       "Nitrogen and hydrogen",
+       "Oxygen and water vapor"
+      ],
+      "answer": 0,
+      "why": "Dry air is about {air_N2} nitrogen and {air_O2} oxygen."
+     },
+     {
+      "id": "s1_bond",
+      "type": "choice",
+      "prompt": "Nitrogen and oxygen are mixed together in every breath of air. Why do they not react with each other at ordinary temperatures?",
+      "options": [
+       "The two atoms in N2 are held together by a very strong triple bond",
+       "Nitrogen is a noble gas",
+       "There is too little oxygen in air",
+       "They do react, but too quietly to notice"
+      ],
+      "answer": 0,
+      "why": "Breaking the bond in N2 takes {bond_N2}. Nothing at ordinary temperatures supplies that much energy."
+     },
+     {
+      "id": "s1_flash",
+      "type": "choice",
+      "prompt": "Trigger a flash and read the thermometer. What does lightning do to the air in its path?",
+      "options": [
+       "Heats it to tens of thousands of kelvins for a few thousandths of a second",
+       "Cools it sharply",
+       "Removes all its oxygen",
+       "Turns it into water"
+      ],
+      "answer": 0,
+      "why": "The channel is several times hotter than the surface of the Sun, but only briefly. That brief heat is what makes new molecules."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s1_balance",
+      "type": "choice",
+      "prompt": "Lightning makes nitrogen monoxide from the two main gases of air. Which coefficients balance  __ N2 + __ O2 -> __ NO ?",
+      "options": [
+       "1, 1, 2",
+       "1, 1, 1",
+       "2, 1, 2",
+       "1, 2, 2"
+      ],
+      "answer": 0,
+      "why": "Two nitrogen atoms and two oxygen atoms on the left need two NO on the right."
+     },
+     {
+      "id": "s1_bond_i",
+      "type": "choice",
+      "prompt": "Why do N2 and O2 not react in ordinary air?",
+      "options": [
+       "The triple bond in N2 is very strong",
+       "They have no valence electrons",
+       "Air has no oxygen molecules",
+       "They are both noble gases"
+      ],
+      "answer": 0,
+      "why": "Breaking the bond in N2 takes {bond_N2}."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s1_bond_g1",
+      "type": "choice",
+      "prompt": "Which bond must be broken first for N2 and O2 to react, and how do the two compare?",
+      "options": [
+       "Both must break; N2 ({bond_N2}) is much stronger than O2 ({bond_O2})",
+       "Only O2; N2 stays whole",
+       "Neither; the molecules simply stick together",
+       "Both; O2 is the stronger"
+      ],
+      "answer": 0,
+      "why": "The nitrogen triple bond is the obstacle. O2 comes apart at a lower temperature, which you will see in the next stage."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s1_bond_g2",
+      "type": "choice",
+      "prompt": "At room temperature K for N2 + O2 <=> 2 NO is {K_298}. What does that say about air?",
+      "options": [
+       "At equilibrium essentially no NO is present",
+       "Air should be mostly NO",
+       "The reaction is fast",
+       "The reaction cannot happen at any temperature"
+      ],
+      "answer": 0,
+      "why": "K says where equilibrium lies, not how fast it is reached. Here it lies overwhelmingly on the side of N2 and O2."
+     }
+    ]
+   }
+  },
+  {
+   "id": "channel",
+   "number": 2,
+   "title": "Inside the channel",
+   "scene": "A close view of a parcel of air in the channel. A temperature slider runs from 300 K to 6,000 K. Bars show the mole fractions of N2, O2, NO, N and O at equilibrium, and the NO curve is drawn as the slider moves.",
+   "say": [
+    "The reaction is N2 + O2 <=> 2 NO, and it takes in heat: {dH_table}.",
+    "Heating shifts the balance toward NO, up to {peak_x_NO} near {peak_T}.",
+    "Hotter still, the molecules break into separate atoms and NO falls again.",
+    {
+     "text": "The simple rule 'set dG to zero' gives {crossover_T_table}. That is not where NO is most abundant.",
+     "modes": [
+      "genchem2"
+     ]
+    }
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s2_find",
+      "type": "find",
+      "prompt": "Move the temperature slider until the NO bar is as tall as it gets. Leave the slider there.",
+      "control": "temperature",
+      "target": {
+       "key": "peak_T"
+      },
+      "tolerance": {
+       "value": 250,
+       "unit": "K"
+      },
+      "why": "NO is most abundant near {peak_T}, where it is {peak_x_NO} of the air."
+     },
+     {
+      "id": "s2_cold",
+      "type": "choice",
+      "prompt": "Slide down to 300 K, about room temperature. How much NO does air hold at equilibrium?",
+      "options": [
+       "Essentially none",
+       "About 5%",
+       "About half",
+       "All of it"
+      ],
+      "answer": 0,
+      "why": "At room temperature the balance lies almost entirely with N2 and O2. That is fortunate: NO is a pollutant."
+     },
+     {
+      "id": "s2_hot",
+      "type": "choice",
+      "prompt": "Above about 5,000 K the NO bar shrinks again. Watch the other bars. Why?",
+      "options": [
+       "The molecules break apart into separate N and O atoms",
+       "The air cools down",
+       "The NO turns into water",
+       "The slider stops working"
+      ],
+      "answer": 0,
+      "why": "At very high temperature even NO cannot hold together. The NO forms as the air passes back down through the 3,000 K to 4,000 K range."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s2_endo",
+      "type": "choice",
+      "prompt": "The reaction takes in {dH_table} of heat. Which word describes it?",
+      "options": [
+       "Endothermic",
+       "Exothermic",
+       "Neutralization",
+       "Combustion"
+      ],
+      "answer": 0,
+      "why": "Heat is on the reactant side: N2 + O2 + heat -> 2 NO. That is why heating makes more NO."
+     },
+     {
+      "id": "s2_find_i",
+      "type": "find",
+      "prompt": "Move the temperature slider until the NO bar is as tall as it gets.",
+      "control": "temperature",
+      "target": {
+       "key": "peak_T"
+      },
+      "tolerance": {
+       "value": 250,
+       "unit": "K"
+      },
+      "why": "NO peaks near {peak_T} at {peak_x_NO}."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s2_dH",
+      "type": "number",
+      "prompt": "The standard enthalpy of formation of NO(g) is {dHf_NO_table}. Calculate the standard enthalpy change of N2 + O2 -> 2 NO.",
+      "answer": {
+       "value": 180.6,
+       "unit": "kJ/mol"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "dHf_NO_table"
+      ],
+      "worked": "Elements in their standard states have zero enthalpy of formation, so the change is 2 x 90.3 kJ/mol = 180.6 kJ/mol."
+     },
+     {
+      "id": "s2_find_g1",
+      "type": "find",
+      "prompt": "Move the temperature slider until the NO bar is as tall as it gets.",
+      "control": "temperature",
+      "target": {
+       "key": "peak_T"
+      },
+      "tolerance": {
+       "value": 250,
+       "unit": "K"
+      },
+      "why": "NO peaks near {peak_T} at {peak_x_NO}."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s2_dG",
+      "type": "number",
+      "prompt": "Use dG = dH - T dS with {dH_table} and {dS_table} to estimate dG at 2,000 K.",
+      "answer": {
+       "value": 130.8,
+       "unit": "kJ/mol"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "dH_table",
+       "dS_table"
+      ],
+      "worked": "dG = 180.6 kJ/mol - (2,000 K)(0.0249 kJ/(mol K)) = 130.8 kJ/mol."
+     },
+     {
+      "id": "s2_K",
+      "type": "number",
+      "prompt": "From that dG, calculate K at 2,000 K.",
+      "answer": {
+       "value": 0.000384,
+       "unit": ""
+      },
+      "tolerance_percent": 5,
+      "from": [
+       "dH_table",
+       "dS_table",
+       "gas_constant"
+      ],
+      "worked": "K = exp(-dG / (R T)) = exp(-130800 J/mol / (8.314 J/(mol K) x 2,000 K)) = 3.84e-04. The model's full calculation gives {K_2000}; the difference comes from treating dH and dS as constant."
+     },
+     {
+      "id": "s2_find_g2",
+      "type": "find",
+      "prompt": "Move the temperature slider until the NO bar is as tall as it gets.",
+      "control": "temperature",
+      "target": {
+       "key": "peak_T"
+      },
+      "tolerance": {
+       "value": 250,
+       "unit": "K"
+      },
+      "why": "NO peaks near {peak_T} at {peak_x_NO}. Setting dG = 0 would have predicted {crossover_T_table}, where almost nothing but atoms is left."
+     },
+     {
+      "id": "s2_pressure",
+      "type": "choice",
+      "prompt": "The reaction N2 + O2 <=> 2 NO has the same number of moles on both sides, yet the model's NO peak rises from 5.1% at 1 atm to 10.1% at 100 atm. Why?",
+      "options": [
+       "Pressure holds back the splitting of N2, O2 and NO into atoms, which makes more moles of gas",
+       "Pressure speeds the reaction up",
+       "Pressure changes K for N2 + O2 <=> 2 NO",
+       "Pressure cools the gas"
+      ],
+      "answer": 0,
+      "why": "Le Chatelier's principle applies to the dissociation reactions, such as O2 <=> 2 O. Higher pressure favors the side with fewer moles, so more molecules survive to form NO."
+     }
+    ]
+   }
+  },
+  {
+   "id": "cooldown",
+   "number": 3,
+   "title": "The cool-down",
+   "scene": "The channel cools along a measured curve. A plot against time (logarithmic axis) draws two lines: the NO that equilibrium allows at each moment, and the NO actually present. A control sets how fast the channel cools.",
+   "say": [
+    "A channel 1 cm in radius cools from 4,000 K to 2,000 K in about 43 ms.",
+    "At 4,000 K the chemistry keeps up: equilibrium is reached in a tenth of a millisecond.",
+    "At 2,000 K the same chemistry needs several seconds, and at 1,500 K most of a day.",
+    "So the NO present when the air passes about 2,000 K stays. With this cooling curve, {frozen_x_NO} of the air is left as NO."
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s3_frozen",
+      "type": "choice",
+      "prompt": "The channel has cooled to the temperature of the surrounding air. Compare the two lines on the plot. How does the NO actually left compare with the NO that equilibrium allows at that temperature?",
+      "options": [
+       "Far more NO is left than equilibrium allows",
+       "Exactly the equilibrium amount is left",
+       "Less NO is left than equilibrium allows",
+       "No NO is left at all"
+      ],
+      "answer": 0,
+      "why": "The air cooled faster than the NO could fall apart. Below about 2,000 K the reactions that destroy NO become too slow to matter, so about {frozen_x_NO} of the air is left as NO. Chemists say the NO is frozen in."
+     },
+     {
+      "id": "s3_slow",
+      "type": "choice",
+      "prompt": "Set the cooling control to its slowest setting, 100,000 times slower than lightning. What happens to the NO left at the end?",
+      "options": [
+       "It drops to a small fraction of what lightning leaves",
+       "It stays the same",
+       "It rises",
+       "It doubles"
+      ],
+      "answer": 0,
+      "why": "Given time, NO falls back apart into N2 and O2 as the air cools. Lightning leaves NO behind because it cools the air in a few hundredths of a second."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s3_frozen",
+      "type": "choice",
+      "prompt": "The channel has cooled to the temperature of the surrounding air. Compare the two lines on the plot. How does the NO actually left compare with the NO that equilibrium allows at that temperature?",
+      "options": [
+       "Far more NO is left than equilibrium allows",
+       "Exactly the equilibrium amount is left",
+       "Less NO is left than equilibrium allows",
+       "No NO is left at all"
+      ],
+      "answer": 0,
+      "why": "The air cooled faster than the NO could fall apart. Below about 2,000 K the reactions that destroy NO become too slow to matter, so about {frozen_x_NO} of the air is left as NO. Chemists say the NO is frozen in."
+     },
+     {
+      "id": "s3_slow",
+      "type": "choice",
+      "prompt": "Set the cooling control to its slowest setting, 100,000 times slower than lightning. What happens to the NO left at the end?",
+      "options": [
+       "It drops to a small fraction of what lightning leaves",
+       "It stays the same",
+       "It rises",
+       "It doubles"
+      ],
+      "answer": 0,
+      "why": "Given time, NO falls back apart into N2 and O2 as the air cools. Lightning leaves NO behind because it cools the air in a few hundredths of a second."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s3_frozen",
+      "type": "choice",
+      "prompt": "The channel has cooled to the temperature of the surrounding air. Compare the two lines on the plot. How does the NO actually left compare with the NO that equilibrium allows at that temperature?",
+      "options": [
+       "Far more NO is left than equilibrium allows",
+       "Exactly the equilibrium amount is left",
+       "Less NO is left than equilibrium allows",
+       "No NO is left at all"
+      ],
+      "answer": 0,
+      "why": "The air cooled faster than the NO could fall apart. Below about 2,000 K the reactions that destroy NO become too slow to matter, so about {frozen_x_NO} of the air is left as NO. Chemists say the NO is frozen in."
+     },
+     {
+      "id": "s3_slow",
+      "type": "choice",
+      "prompt": "Set the cooling control to its slowest setting, 100,000 times slower than lightning. What happens to the NO left at the end?",
+      "options": [
+       "It drops to a small fraction of what lightning leaves",
+       "It stays the same",
+       "It rises",
+       "It doubles"
+      ],
+      "answer": 0,
+      "why": "Given time, NO falls back apart into N2 and O2 as the air cools. Lightning leaves NO behind because it cools the air in a few hundredths of a second."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s3_frozen",
+      "type": "choice",
+      "prompt": "The channel has cooled to the temperature of the surrounding air. Compare the two lines on the plot. How does the NO actually left compare with the NO that equilibrium allows at that temperature?",
+      "options": [
+       "Far more NO is left than equilibrium allows",
+       "Exactly the equilibrium amount is left",
+       "Less NO is left than equilibrium allows",
+       "No NO is left at all"
+      ],
+      "answer": 0,
+      "why": "The air cooled faster than the NO could fall apart. Below about 2,000 K the reactions that destroy NO become too slow to matter, so about {frozen_x_NO} of the air is left as NO. Chemists say the NO is frozen in."
+     },
+     {
+      "id": "s3_ratio",
+      "type": "number",
+      "prompt": "The model takes 9.4e-05 s to reach 90% of equilibrium NO at 4,000 K and 7.5 s at 2,000 K. By what factor does the chemistry slow down?",
+      "answer": {
+       "value": 79000.0,
+       "unit": ""
+      },
+      "tolerance_percent": 10,
+      "from": [],
+      "worked": "7.5 s / 9.4e-05 s = 7.9e+04. A drop of 2,000 K slows the reaction about eighty-thousand-fold, because the first step, O + N2 -> NO + N, has a very large activation energy."
+     },
+     {
+      "id": "s3_slow",
+      "type": "choice",
+      "prompt": "Set the cooling control to its slowest setting, 100,000 times slower than lightning. What happens to the NO left at the end?",
+      "options": [
+       "It drops to a small fraction of what lightning leaves",
+       "It stays the same",
+       "It rises",
+       "It doubles"
+      ],
+      "answer": 0,
+      "why": "Given time, NO falls back apart into N2 and O2 as the air cools. Lightning leaves NO behind because it cools the air in a few hundredths of a second."
+     },
+     {
+      "id": "s3_control",
+      "type": "choice",
+      "prompt": "Which statement best describes what sets the amount of NO a flash leaves behind?",
+      "options": [
+       "Kinetics: the amount present when the reactions become too slow to follow the cooling",
+       "Thermodynamics alone: the equilibrium amount at the final temperature",
+       "The color of the flash",
+       "The amount of water vapor only"
+      ],
+      "answer": 0,
+      "why": "Equilibrium says how much NO can exist at each temperature. The rate of reaction decides how much of it survives the cooling."
+     }
+    ]
+   }
+  },
+  {
+   "id": "per_flash",
+   "number": 4,
+   "title": "Per flash",
+   "scene": "The view pulls back to the whole channel. In the two general chemistry modes, two routes to the amount of NO in one flash are shown side by side with the published range as a band. In the other two modes, one card states what a flash makes.",
+   "say": [
+    "Measurements from aircraft and satellites put one flash at {no_per_flash} of NO, give or take 150 mol.",
+    "That is {no_mass_per_flash} of NO, holding {n_mass_per_flash} of nitrogen.",
+    {
+     "text": "Scaling up from the channel is uncertain. Published flash energies run from {flash_energy_low} to {flash_energy_high}.",
+     "modes": [
+      "genchem1",
+      "genchem2"
+     ]
+    },
+    "Earth has about {global_flash_rate}."
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s4_scale",
+      "type": "choice",
+      "prompt": "One flash fixes about {n_mass_per_flash} of nitrogen, and Earth has about {global_flash_rate}. Over a year, the nitrogen fixed by lightning worldwide is best measured in:",
+      "options": [
+       "Millions of tonnes",
+       "Grams",
+       "Kilograms",
+       "Tonnes"
+      ],
+      "answer": 0,
+      "why": "Published estimates run from {global_lightning_N_low} to {global_lightning_N_high}. One teragram (Tg) is one million tonnes."
+     },
+     {
+      "id": "s4_share",
+      "type": "choice",
+      "prompt": "Nitrogen is also fixed by microbes and by fertilizer factories. Of all the nitrogen fixed each year, about {fixation_total}, lightning's share is roughly:",
+      "options": [
+       "1%",
+       "25%",
+       "50%",
+       "90%"
+      ],
+      "answer": 0,
+      "why": "Lightning is a small part of the total, about {lightning_share_of_fixation}. Before life and before factories it was one of the few sources there were."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s4_mass_no",
+      "type": "number",
+      "prompt": "One flash makes about {no_per_flash} of NO. What mass of NO is that, in kilograms? The molar mass of NO is {molar_mass_NO}.",
+      "answer": {
+       "value": 7.5,
+       "unit": "kg"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "no_per_flash",
+       "molar_mass_NO"
+      ],
+      "worked": "250 mol x 30.006 g/mol = 7,500 g = 7.50 kg."
+     },
+     {
+      "id": "s4_mass_n",
+      "type": "number",
+      "prompt": "What mass of nitrogen is in that NO, in kilograms? Each mole of NO holds one mole of N atoms ({molar_mass_N}).",
+      "answer": {
+       "value": 3.5,
+       "unit": "kg"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "no_per_flash",
+       "molar_mass_N"
+      ],
+      "worked": "250 mol x 14.007 g/mol = 3,500 g = 3.50 kg."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s4_stored",
+      "type": "number",
+      "prompt": "Making 2 mol of NO takes in {dH_table}. How much energy is stored in the {no_per_flash} of NO from one flash, in joules?",
+      "answer": {
+       "value": 22575000,
+       "unit": "J"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "no_per_flash",
+       "dH_table"
+      ],
+      "worked": "(250 mol / 2) x 180.6 kJ/mol = 22,575 kJ = 2.26 x 10^7 J."
+     },
+     {
+      "id": "s4_energy_route",
+      "type": "number",
+      "prompt": "Laboratory sparks give about {yield_per_joule} of NO. How many moles of NO would a flash of {flash_energy_low} make?",
+      "answer": {
+       "value": 59.8,
+       "unit": "mol"
+      },
+      "tolerance_percent": 3,
+      "from": [
+       "yield_per_joule",
+       "flash_energy_low",
+       "avogadro"
+      ],
+      "worked": "9 x 10^16 molecules/J x 4 x 10^8 J = 3.6 x 10^25 molecules; divided by 6.022 x 10^23 per mole = 59.8 mol. A flash of {flash_energy_high} with {yield_per_joule_price} gives {energy_route_high}. The measured value, {no_per_flash}, lies between."
+     },
+     {
+      "id": "s4_volume",
+      "type": "number",
+      "prompt": "If {frozen_x_NO} of heated air ends up as NO, a flash must heat about {heated_air_per_flash} of air to leave {no_per_flash} of NO. What volume does that air fill at 1 atm and 298.15 K?",
+      "answer": {
+       "value": 487,
+       "unit": "m^3"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "heated_air_per_flash",
+       "gas_constant",
+       "atmosphere"
+      ],
+      "worked": "V = nRT/P = (19,900 mol)(8.314 J/(mol K))(298.15 K) / (101,325 Pa) = 487 m^3."
+     },
+     {
+      "id": "s4_global",
+      "type": "number",
+      "prompt": "Using {no_per_flash} per flash, {global_flash_rate} and {molar_mass_N}, how much nitrogen does lightning fix in a year, in teragrams (1 Tg = 10^12 g)? One year is {seconds_per_year}.",
+      "answer": {
+       "value": 4.86,
+       "unit": "Tg N/year"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "no_per_flash",
+       "global_flash_rate",
+       "seconds_per_year",
+       "molar_mass_N"
+      ],
+      "worked": "250 mol x 44 per second x 31,557,600 s x 14.007 g/mol = 4.86 x 10^12 g = 4.86 Tg. Published estimates run from {global_lightning_N_low} to {global_lightning_N_high}."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s4_global_g2",
+      "type": "number",
+      "prompt": "Using {no_per_flash} per flash, {global_flash_rate} and {molar_mass_N}, how much nitrogen does lightning fix in a year, in teragrams (1 Tg = 10^12 g)? One year is {seconds_per_year}.",
+      "answer": {
+       "value": 4.86,
+       "unit": "Tg N/year"
+      },
+      "tolerance_percent": 2,
+      "from": [
+       "no_per_flash",
+       "global_flash_rate",
+       "seconds_per_year",
+       "molar_mass_N"
+      ],
+      "worked": "250 mol x 44 per second x 31,557,600 s x 14.007 g/mol = 4.86 x 10^12 g = 4.86 Tg."
+     }
+    ]
+   }
+  },
+  {
+   "id": "fate",
+   "number": 5,
+   "title": "From NO to nitrate",
+   "provisional": true,
+   "scene": "The view rises to the cloud top and follows the NO downwind. A clock runs in hours. Molecules change in three steps.",
+   "say": [
+    "NO meets ozone and becomes NO2 within minutes.",
+    "NO2 becomes nitric acid, HNO3, over hours to days.",
+    "Nitric acid dissolves in cloud water as H+ and NO3-, the nitrate ion.",
+    "Most of this happens high in the air, far downwind of the storm."
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s5_order",
+      "type": "order",
+      "prompt": "Put the nitrogen compounds in the order they form after a flash.",
+      "items": [
+       "NO, nitrogen monoxide",
+       "NO2, nitrogen dioxide",
+       "HNO3, nitric acid",
+       "NO3-, nitrate in rain"
+      ],
+      "why": "Each step adds oxygen to the nitrogen. The last step is nitric acid dissolving in water."
+     },
+     {
+      "id": "s5_acid",
+      "type": "choice",
+      "prompt": "Nitric acid dissolves in a raindrop. What does that do to the rain's pH?",
+      "options": [
+       "Lowers it: the rain becomes more acidic",
+       "Raises it: the rain becomes more basic",
+       "Leaves it at exactly 7",
+       "Removes the water"
+      ],
+      "answer": 0,
+      "why": "Acids release H+ in water, and more H+ means a lower pH. Nitric acid is one of the acids in acid rain."
+     },
+     {
+      "id": "s5_time",
+      "type": "choice",
+      "prompt": "How long does it take for most of the NO from a flash to become nitric acid?",
+      "options": [
+       "Hours to days",
+       "A few thousandths of a second",
+       "Many years",
+       "It never does"
+      ],
+      "answer": 0,
+      "why": "The flash is over in a moment, but the chemistry afterwards is slow, and the wind carries the gas a long way while it happens."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s5_balance",
+      "type": "choice",
+      "prompt": "Which coefficients balance  __ NO + __ O2 -> __ NO2 ?",
+      "options": [
+       "2, 1, 2",
+       "1, 1, 1",
+       "1, 2, 1",
+       "2, 2, 2"
+      ],
+      "answer": 0,
+      "why": "Two NO carry two N and two O; one O2 adds two more O; two NO2 hold two N and four O."
+     },
+     {
+      "id": "s5_name",
+      "type": "choice",
+      "prompt": "What is the name of HNO3?",
+      "options": [
+       "Nitric acid",
+       "Nitrous acid",
+       "Hydrogen nitride",
+       "Ammonia"
+      ],
+      "answer": 0,
+      "why": "The nitrate ion, NO3-, gives nitric acid."
+     },
+     {
+      "id": "s5_acid_i",
+      "type": "choice",
+      "prompt": "Nitric acid dissolves in a raindrop. What does that do to the rain's pH?",
+      "options": [
+       "Lowers it",
+       "Raises it",
+       "Leaves it at 7",
+       "Makes it 14"
+      ],
+      "answer": 0,
+      "why": "Nitric acid is a strong acid: it releases H+ completely."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s5_ox",
+      "type": "choice",
+      "prompt": "What is the oxidation number of nitrogen in NO, NO2 and HNO3, in that order?",
+      "options": [
+       "+2, +4, +5",
+       "+1, +2, +3",
+       "-3, 0, +5",
+       "+2, +2, +2"
+      ],
+      "answer": 0,
+      "why": "Each step oxidizes the nitrogen further. The oxidizing agents are ozone and the OH radical."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s5_first_order",
+      "type": "choice",
+      "prompt": "If NOx is removed with a lifetime of 3 h (first order), what fraction remains after 6 h?",
+      "options": [
+       "About 14%",
+       "Half",
+       "None",
+       "About 37%"
+      ],
+      "answer": 0,
+      "why": "Fraction left = exp(-t / lifetime) = exp(-2) = 0.135. The lifetime is the time for the amount to fall to 1/e, about 37%."
+     }
+    ]
+   }
+  },
+  {
+   "id": "rain",
+   "number": 6,
+   "title": "The rain gauge",
+   "provisional": true,
+   "scene": "A rain collector at a Florida monitoring site. A chart shows one year of real data: weekly nitrate in rain and monthly lightning counts near the site.",
+   "say": [
+    "The National Atmospheric Deposition Program has measured the chemistry of rain every week at sites across the country for decades.",
+    "Rain nitrate has several sources. Lightning is one; vehicles and power plants are others.",
+    "Models that leave lightning out predict up to {model_low_bias_without_lightning} too little nitrate in summer rain.",
+    "In one July that was studied, lightning supplied about {wet_deposition_share} of the nitrate in rain across the United States."
+   ],
+   "tasks": {
+    "nonmajors": [
+     {
+      "id": "s6_season",
+      "type": "choice",
+      "needs": "rain_data",
+      "prompt": "Look at the chart for this site. In which three-month season does rain bring down the most nitrate?",
+      "options_from": "data/rain/summary.json: seasons",
+      "answer_from": "data/rain/summary.json: peak_nitrate_season",
+      "why_from": "data/rain/summary.json: season_note"
+     },
+     {
+      "id": "s6_sources",
+      "type": "choice",
+      "prompt": "Lightning is not the only source of the nitrogen oxides that end up as nitrate in rain. Which of these is another large source?",
+      "options": [
+       "Exhaust from vehicles and power plants",
+       "Evaporation from the ocean",
+       "Oxygen released by plants",
+       "Dust from the Sahara"
+      ],
+      "answer": 0,
+      "why": "Any flame hot enough makes NO from air, the same way lightning does. Worldwide, lightning is only about {lightning_share_of_NOx} of the nitrogen oxides put into the air."
+     },
+     {
+      "id": "s6_which_storm",
+      "type": "choice",
+      "prompt": "Can one week's rain sample tell you which storm's lightning made its nitrate?",
+      "options": [
+       "No. The NO takes hours to days to become nitric acid, and the wind carries it away meanwhile",
+       "Yes. Nitrate always falls in the storm that made it",
+       "Yes, but only for storms at night",
+       "No, because rain contains no nitrate"
+      ],
+      "answer": 0,
+      "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     }
+    ],
+    "intro": [
+     {
+      "id": "s6_season",
+      "type": "choice",
+      "needs": "rain_data",
+      "prompt": "Look at the chart for this site. In which three-month season does rain bring down the most nitrate?",
+      "options_from": "data/rain/summary.json: seasons",
+      "answer_from": "data/rain/summary.json: peak_nitrate_season",
+      "why_from": "data/rain/summary.json: season_note"
+     },
+     {
+      "id": "s6_sources",
+      "type": "choice",
+      "prompt": "Lightning is not the only source of the nitrogen oxides that end up as nitrate in rain. Which of these is another large source?",
+      "options": [
+       "Exhaust from vehicles and power plants",
+       "Evaporation from the ocean",
+       "Oxygen released by plants",
+       "Dust from the Sahara"
+      ],
+      "answer": 0,
+      "why": "Any flame hot enough makes NO from air, the same way lightning does. Worldwide, lightning is only about {lightning_share_of_NOx} of the nitrogen oxides put into the air."
+     },
+     {
+      "id": "s6_which_storm",
+      "type": "choice",
+      "prompt": "Can one week's rain sample tell you which storm's lightning made its nitrate?",
+      "options": [
+       "No. The NO takes hours to days to become nitric acid, and the wind carries it away meanwhile",
+       "Yes. Nitrate always falls in the storm that made it",
+       "Yes, but only for storms at night",
+       "No, because rain contains no nitrate"
+      ],
+      "answer": 0,
+      "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     }
+    ],
+    "genchem1": [
+     {
+      "id": "s6_season",
+      "type": "choice",
+      "needs": "rain_data",
+      "prompt": "Look at the chart for this site. In which three-month season does rain bring down the most nitrate?",
+      "options_from": "data/rain/summary.json: seasons",
+      "answer_from": "data/rain/summary.json: peak_nitrate_season",
+      "why_from": "data/rain/summary.json: season_note"
+     },
+     {
+      "id": "s6_sources",
+      "type": "choice",
+      "prompt": "Lightning is not the only source of the nitrogen oxides that end up as nitrate in rain. Which of these is another large source?",
+      "options": [
+       "Exhaust from vehicles and power plants",
+       "Evaporation from the ocean",
+       "Oxygen released by plants",
+       "Dust from the Sahara"
+      ],
+      "answer": 0,
+      "why": "Any flame hot enough makes NO from air, the same way lightning does. Worldwide, lightning is only about {lightning_share_of_NOx} of the nitrogen oxides put into the air."
+     },
+     {
+      "id": "s6_which_storm",
+      "type": "choice",
+      "prompt": "Can one week's rain sample tell you which storm's lightning made its nitrate?",
+      "options": [
+       "No. The NO takes hours to days to become nitric acid, and the wind carries it away meanwhile",
+       "Yes. Nitrate always falls in the storm that made it",
+       "Yes, but only for storms at night",
+       "No, because rain contains no nitrate"
+      ],
+      "answer": 0,
+      "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     }
+    ],
+    "genchem2": [
+     {
+      "id": "s6_season",
+      "type": "choice",
+      "needs": "rain_data",
+      "prompt": "Look at the chart for this site. In which three-month season does rain bring down the most nitrate?",
+      "options_from": "data/rain/summary.json: seasons",
+      "answer_from": "data/rain/summary.json: peak_nitrate_season",
+      "why_from": "data/rain/summary.json: season_note"
+     },
+     {
+      "id": "s6_sources",
+      "type": "choice",
+      "prompt": "Lightning is not the only source of the nitrogen oxides that end up as nitrate in rain. Which of these is another large source?",
+      "options": [
+       "Exhaust from vehicles and power plants",
+       "Evaporation from the ocean",
+       "Oxygen released by plants",
+       "Dust from the Sahara"
+      ],
+      "answer": 0,
+      "why": "Any flame hot enough makes NO from air, the same way lightning does. Worldwide, lightning is only about {lightning_share_of_NOx} of the nitrogen oxides put into the air."
+     },
+     {
+      "id": "s6_which_storm",
+      "type": "choice",
+      "prompt": "Can one week's rain sample tell you which storm's lightning made its nitrate?",
+      "options": [
+       "No. The NO takes hours to days to become nitric acid, and the wind carries it away meanwhile",
+       "Yes. Nitrate always falls in the storm that made it",
+       "Yes, but only for storms at night",
+       "No, because rain contains no nitrate"
+      ],
+      "answer": 0,
+      "why": "Rain mostly brings down nitrate made earlier and somewhere else. That is why scientists compare whole seasons, and use models to work out lightning's share: about {wet_deposition_share} of the nitrate in rain across the United States in one July that was studied."
+     }
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "title": "Three ways to fix nitrogen",
+  "say": [
+   "Lightning: {global_lightning_N_low} to {global_lightning_N_high}.",
+   "All fixation, by microbes, lightning and people together: {fixation_total}, of which {fixation_human} is human-made, mostly fertilizer.",
+   "A lightning flash and a car engine make NO the same way: by heating air."
+  ],
+  "task": {
+   "id": "sum_smallest",
+   "type": "choice",
+   "prompt": "Which of the three routes fixes the least nitrogen each year?",
+   "options": [
+    "Lightning",
+    "Microbes",
+    "Fertilizer factories and other human activity",
+    "They are equal"
+   ],
+   "answer": 0,
+   "why": "Lightning fixes about {lightning_share_of_fixation} of the total."
+  }
+ }
+}

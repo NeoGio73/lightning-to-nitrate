@@ -1,0 +1,435 @@
+{
+ "_about": {
+  "what": "Every science number the tool shows or uses outside the chemistry model. Each has value, unit, source and status.",
+  "statuses": {
+   "sourced": "taken from the named source",
+   "calculated": "worked out from other values here or in the model data",
+   "to-verify": "plausible but not yet checked against a source; shown with a review mark",
+   "draft": "placeholder text or value to be replaced"
+  }
+ },
+ "constants": {
+  "avogadro": {
+   "value": 6.02214076e+23,
+   "unit": "1/mol",
+   "source": "Exact, by definition of the SI (2019)",
+   "status": "sourced"
+  },
+  "gas_constant": {
+   "value": 8.314462618,
+   "unit": "J/(mol K)",
+   "source": "Exact, by definition of the SI (2019)",
+   "status": "sourced"
+  },
+  "atmosphere": {
+   "value": 101325,
+   "unit": "Pa",
+   "source": "Exact, by definition",
+   "status": "sourced"
+  },
+  "seconds_per_year": {
+   "value": 31557600,
+   "unit": "s",
+   "source": "365.25 days of 86,400 s",
+   "status": "calculated"
+  },
+  "molar_mass_N": {
+   "value": 14.007,
+   "unit": "g/mol",
+   "source": "data/thermo.json",
+   "status": "sourced"
+  },
+  "molar_mass_NO": {
+   "value": 30.006,
+   "unit": "g/mol",
+   "source": "data/thermo.json",
+   "status": "sourced"
+  },
+  "molar_mass_O": {
+   "value": 15.999,
+   "unit": "g/mol",
+   "source": "data/thermo.json",
+   "status": "sourced"
+  },
+  "molar_mass_NO3": {
+   "value": 62.004,
+   "unit": "g/mol",
+   "source": "Calculated from the values named in 'from' (one N and three O); tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "molar_mass_N",
+    "molar_mass_O"
+   ],
+   "note": "The nitrate ion, NO3-. Used on the pre-game page."
+  },
+  "air_N2": {
+   "value": 78.08,
+   "unit": "% by volume",
+   "source": "Standard composition of dry air, as in general chemistry textbooks. Confirm against the course textbook.",
+   "status": "to-verify"
+  },
+  "air_O2": {
+   "value": 20.95,
+   "unit": "% by volume",
+   "source": "Standard composition of dry air, as in general chemistry textbooks. Confirm against the course textbook.",
+   "status": "to-verify"
+  },
+  "air_model_N2": {
+   "value": 79,
+   "unit": "% by volume",
+   "source": "Simplification used by the model: argon and trace gases counted with nitrogen",
+   "status": "calculated"
+  },
+  "air_model_O2": {
+   "value": 21,
+   "unit": "% by volume",
+   "source": "Simplification used by the model",
+   "status": "calculated"
+  },
+  "dH_table": {
+   "value": 180.6,
+   "unit": "kJ/mol",
+   "source": "ChemEd X, The Chemistry of Lightning, https://chemedx.org/blog/chemistry-lightning (standard thermodynamic tables)",
+   "status": "sourced",
+   "note": "N2 + O2 -> 2 NO at 298 K. This is the value students use."
+  },
+  "dS_table": {
+   "value": 24.9,
+   "unit": "J/(mol K)",
+   "source": "ChemEd X, The Chemistry of Lightning, https://chemedx.org/blog/chemistry-lightning (standard thermodynamic tables)",
+   "status": "sourced"
+  },
+  "dG_table": {
+   "value": 173.2,
+   "unit": "kJ/mol",
+   "source": "ChemEd X, The Chemistry of Lightning, https://chemedx.org/blog/chemistry-lightning (standard thermodynamic tables)",
+   "status": "sourced"
+  },
+  "dHf_NO_table": {
+   "value": 90.3,
+   "unit": "kJ/mol",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "dH_table"
+   ],
+   "note": "Half of dH_table"
+  },
+  "crossover_T_table": {
+   "value": 7253,
+   "unit": "K",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "dH_table",
+    "dS_table"
+   ],
+   "note": "Temperature at which dG = 0 if dH and dS did not change with temperature. It is NOT where NO is most abundant."
+  },
+  "dH_model_298": {
+   "value": 182.5,
+   "unit": "kJ/mol",
+   "source": "Calculated from data/thermo.json at 298.15 K. The NASA data use a newer enthalpy of formation for NO, so this is about 2 kJ/mol above the table value.",
+   "status": "calculated"
+  },
+  "K_298": {
+   "value": 2.05e-31,
+   "unit": "",
+   "source": "Calculated from data/thermo.json",
+   "status": "calculated"
+  },
+  "K_2000": {
+   "value": 0.000355,
+   "unit": "",
+   "source": "Calculated from data/thermo.json",
+   "status": "calculated"
+  },
+  "bond_N2": {
+   "value": 945,
+   "unit": "kJ/mol",
+   "source": "Calculated from data/thermo.json as the enthalpy of N2 -> 2 N at 298.15 K",
+   "status": "calculated"
+  },
+  "bond_O2": {
+   "value": 498,
+   "unit": "kJ/mol",
+   "source": "Calculated from data/thermo.json as the enthalpy of O2 -> 2 O at 298.15 K",
+   "status": "calculated"
+  },
+  "bond_NO": {
+   "value": 631,
+   "unit": "kJ/mol",
+   "source": "Calculated from data/thermo.json as the enthalpy of NO -> N + O at 298.15 K",
+   "status": "calculated"
+  },
+  "peak_T": {
+   "value": 3490.0,
+   "unit": "K",
+   "source": "data/reference.json",
+   "status": "calculated"
+  },
+  "peak_x_NO": {
+   "value": 5.06,
+   "unit": "%",
+   "source": "data/reference.json",
+   "status": "calculated"
+  },
+  "frozen_x_NO": {
+   "value": 1.26,
+   "unit": "%",
+   "source": "data/reference.json, cooling scale 1",
+   "status": "calculated"
+  },
+  "freeze_out_T_published": {
+   "value": 2000,
+   "unit": "K",
+   "source": "Ardaseva et al., arXiv:1704.07917 (stated as about 2,000 K, plus or minus 500 K)",
+   "status": "sourced",
+   "uncertainty": 500
+  },
+  "no_per_flash": {
+   "value": 250,
+   "unit": "mol",
+   "source": "Schumann and Huntrieser, Atmos. Chem. Phys. 7, 3823 (2007), as given by Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "sourced",
+   "uncertainty": 150
+  },
+  "no_per_flash_optical": {
+   "value": 175,
+   "unit": "mol",
+   "source": "Allen et al., J. Geophys. Res. Atmos. 126, e2020JD034174 (2021) (flashes counted by the GLM satellite sensor)",
+   "status": "sourced",
+   "uncertainty": 100
+  },
+  "no_per_flash_radio": {
+   "value": 120,
+   "unit": "mol",
+   "source": "Allen et al., J. Geophys. Res. Atmos. 126, e2020JD034174 (2021) (flashes counted by a ground radio network)",
+   "status": "sourced",
+   "uncertainty": 65
+  },
+  "global_lightning_N_low": {
+   "value": 2,
+   "unit": "Tg N/year",
+   "source": "Schumann and Huntrieser, Atmos. Chem. Phys. 7, 3823 (2007), as given by Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "sourced"
+  },
+  "global_lightning_N_high": {
+   "value": 8,
+   "unit": "Tg N/year",
+   "source": "Schumann and Huntrieser, Atmos. Chem. Phys. 7, 3823 (2007), as given by Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "sourced"
+  },
+  "lightning_share_of_NOx": {
+   "value": 10,
+   "unit": "%",
+   "source": "Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "sourced",
+   "note": "Share of all NOx emitted worldwide, natural and human-made"
+  },
+  "global_flash_rate": {
+   "value": 44,
+   "unit": "flashes/s",
+   "source": "Christian et al., J. Geophys. Res. 108, 4005 (2003)",
+   "status": "sourced",
+   "uncertainty": 5
+  },
+  "yield_per_joule": {
+   "value": 9e+16,
+   "unit": "molecules/J",
+   "source": "Borucki and Chameides (1984), as given by Ardaseva et al., Lightning Chemistry on Earth-like Exoplanets, arXiv:1704.07917",
+   "status": "sourced",
+   "uncertainty": 2e+16
+  },
+  "yield_per_joule_price": {
+   "value": 1e+17,
+   "unit": "molecules/J",
+   "source": "Price, Penner and Prather, J. Geophys. Res. 102, 5929 (1997) (adopted value; their bounds are 5 to 15 x 10^16)",
+   "status": "sourced"
+  },
+  "flash_energy_low": {
+   "value": 400000000.0,
+   "unit": "J",
+   "source": "Borucki and Chameides (1984), as given by Ardaseva et al., Lightning Chemistry on Earth-like Exoplanets, arXiv:1704.07917",
+   "status": "sourced"
+  },
+  "flash_energy_high": {
+   "value": 6700000000.0,
+   "unit": "J",
+   "source": "Price, Penner and Prather, J. Geophys. Res. 102, 5929 (1997) (mean for cloud-to-ground flashes; their range is 1.8 to 11 x 10^9 J)",
+   "status": "sourced"
+  },
+  "fixation_total": {
+   "value": 413,
+   "unit": "Tg N/year",
+   "source": "Fowler et al., Phil. Trans. R. Soc. B 368, 20130164 (2013)",
+   "status": "sourced",
+   "note": "All nitrogen fixation, natural and human-made"
+  },
+  "fixation_human": {
+   "value": 210,
+   "unit": "Tg N/year",
+   "source": "Fowler et al., Phil. Trans. R. Soc. B 368, 20130164 (2013)",
+   "status": "sourced"
+  },
+  "fixation_marine_biological": {
+   "value": 140,
+   "unit": "Tg N/year",
+   "source": "Fowler et al., Phil. Trans. R. Soc. B 368, 20130164 (2013)",
+   "status": "sourced"
+  },
+  "florida_density": {
+   "value": 244.1,
+   "unit": "lightning events per square mile per year",
+   "source": "Vaisala lightning data sheet, May 2020, https://www.weather.gov/media/safety/lightning/15-19lightning_density_state.pdf",
+   "status": "sourced",
+   "note": "Average for 2015 to 2019, the highest of any state in those years. Oklahoma ranked first in 2025; say 'at or near the top'."
+  },
+  "n_mass_per_flash": {
+   "value": 3.5,
+   "unit": "kg",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "no_per_flash",
+    "molar_mass_N"
+   ]
+  },
+  "no_mass_per_flash": {
+   "value": 7.5,
+   "unit": "kg",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "no_per_flash",
+    "molar_mass_NO"
+   ]
+  },
+  "percent_N_in_NO": {
+   "value": 46.68,
+   "unit": "%",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "molar_mass_N",
+    "molar_mass_NO"
+   ]
+  },
+  "energy_route_low": {
+   "value": 59.8,
+   "unit": "mol",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "yield_per_joule",
+    "flash_energy_low",
+    "avogadro"
+   ]
+  },
+  "energy_route_high": {
+   "value": 1113,
+   "unit": "mol",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "yield_per_joule_price",
+    "flash_energy_high",
+    "avogadro"
+   ]
+  },
+  "heated_air_per_flash": {
+   "value": 19900.0,
+   "unit": "mol",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "no_per_flash",
+    "frozen_x_NO"
+   ],
+   "note": "Air that must be heated and frozen at the model's NO fraction to give no_per_flash"
+  },
+  "heated_air_volume": {
+   "value": 487,
+   "unit": "m^3",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "heated_air_per_flash",
+    "gas_constant",
+    "atmosphere"
+   ],
+   "note": "At 1 atm and 298.15 K, by the ideal gas law"
+  },
+  "global_from_flash_rate": {
+   "value": 4.86,
+   "unit": "Tg N/year",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "no_per_flash",
+    "global_flash_rate",
+    "seconds_per_year",
+    "molar_mass_N"
+   ]
+  },
+  "lightning_share_of_fixation": {
+   "value": 1.18,
+   "unit": "%",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "global_from_flash_rate",
+    "fixation_total"
+   ]
+  },
+  "energy_stored_per_flash": {
+   "value": 22575000,
+   "unit": "J",
+   "source": "Calculated from the values named in 'from'; tools/check.py repeats the calculation",
+   "status": "calculated",
+   "from": [
+    "no_per_flash",
+    "dH_table"
+   ],
+   "note": "Enthalpy stored in the NO of one flash: (250 mol / 2) x 180.6 kJ/mol"
+  },
+  "wet_deposition_increase": {
+   "value": 43,
+   "unit": "%",
+   "source": "Allen et al., Atmos. Chem. Phys. 12, 1737 (2012) (wet deposition of oxidized nitrogen, eastern United States, summer 2006)",
+   "status": "sourced"
+  },
+  "wet_deposition_share": {
+   "value": 24,
+   "unit": "%",
+   "source": "Kang et al., Atmosphere 13, 1248 (2022) (share of wet oxidized-nitrogen deposition, contiguous United States, July 2016)",
+   "status": "sourced"
+  },
+  "model_low_bias_without_lightning": {
+   "value": 30,
+   "unit": "%",
+   "source": "Kang et al., Atmosphere 13, 1248 (2022) (up to this much too little summer nitrate at NADP sites when lightning is left out)",
+   "status": "sourced"
+  },
+  "rain_pH_natural": {
+   "value": 5.6,
+   "unit": "pH",
+   "source": "Common textbook value for rain in equilibrium with atmospheric CO2. Confirm against the course textbook.",
+   "status": "to-verify"
+  },
+  "pH_pure_water": {
+   "value": 7,
+   "unit": "pH",
+   "source": "Chemistry for Changing Times (Hill and McCreary), LibreTexts, section on acid rain: 'Pure water has a pH of 7.0' (a campus copy of the section, read 2026-11-30). Confirm against the course copy.",
+   "status": "to-verify",
+   "note": "At 25 degrees Celsius. Used on the pre-game page."
+  },
+  "nadp_ntn_sites": {
+   "value": 260,
+   "unit": "sites",
+   "source": "National Atmospheric Deposition Program, About NADP, https://nadp.slh.wisc.edu/about/ (the National Trends Network 'currently has 260 sites'; read 2026-11-30)",
+   "status": "sourced",
+   "note": "Rain is collected weekly at each site. Used on the pre-game page."
+  }
+ }
+}

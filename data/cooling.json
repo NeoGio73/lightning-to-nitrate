@@ -1,0 +1,98 @@
+{
+ "_about": {
+  "what": "Temperature at the centre of a lightning channel of 1 cm radius as it cools, used as the temperature history of the model's air parcel",
+  "interpolation": "Linear in temperature against the natural logarithm of time, between neighbouring nodes",
+  "start": "The parcel starts at the first node, at chemical equilibrium for that temperature"
+ },
+ "nodes": [
+  {
+   "t": {
+    "value": 0.007,
+    "unit": "s"
+   },
+   "T": {
+    "value": 4000,
+    "unit": "K"
+   },
+   "source": "Uman and Voshall (1968), as given by Peterson and Beasley, Atmos. Chem. Phys. 11, 10259 (2011)",
+   "status": "sourced"
+  },
+  {
+   "t": {
+    "value": 0.012,
+    "unit": "s"
+   },
+   "T": {
+    "value": 3000,
+    "unit": "K"
+   },
+   "source": "Uman and Voshall (1968), as given by Peterson and Beasley, Atmos. Chem. Phys. 11, 10259 (2011)",
+   "status": "sourced"
+  },
+  {
+   "t": {
+    "value": 0.05,
+    "unit": "s"
+   },
+   "T": {
+    "value": 2000,
+    "unit": "K"
+   },
+   "source": "Uman and Voshall (1968), as given by Peterson and Beasley, Atmos. Chem. Phys. 11, 10259 (2011)",
+   "status": "sourced"
+  },
+  {
+   "t": {
+    "value": 0.3,
+    "unit": "s"
+   },
+   "T": {
+    "value": 1200,
+    "unit": "K"
+   },
+   "source": "Assumed tail, chosen for this brief. Moving this node to 1600 K changes the frozen NO from 1.26 % to 1.16 %.",
+   "status": "to-verify"
+  },
+  {
+   "t": {
+    "value": 2.0,
+    "unit": "s"
+   },
+   "T": {
+    "value": 500,
+    "unit": "K"
+   },
+   "source": "Assumed tail, chosen for this brief",
+   "status": "to-verify"
+  }
+ ],
+ "scale_choices": {
+  "what": "The student's cooling-rate control multiplies every node time by this factor. 1 is the measured 1 cm channel; below 1 cools faster, above 1 slower. The large values exist to show the approach to equilibrium, not to describe real lightning.",
+  "values": [
+   0.1,
+   0.3,
+   1,
+   3,
+   10,
+   100,
+   1000,
+   10000,
+   100000
+  ],
+  "default": 1,
+  "source": "Model choice made for this brief. A real wider channel does not simply cool on a stretched clock: an 8 cm channel is still near 5,700 K after 100 ms (Uman and Voshall, as given by Peterson and Beasley).",
+  "status": "to-verify"
+ },
+ "peak_temperature": {
+  "low": {
+   "value": 28000,
+   "unit": "K"
+  },
+  "high": {
+   "value": 34000,
+   "unit": "K"
+  },
+  "source": "Orville (1968), Rakov et al. (1998) and Walker et al. (2010), as given by Peterson and Beasley, Atmos. Chem. Phys. 11, 10259 (2011)",
+  "status": "sourced"
+ }
+}

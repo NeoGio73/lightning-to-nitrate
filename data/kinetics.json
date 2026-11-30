@@ -1,0 +1,61 @@
+{
+ "_about": {
+  "what": "The three reversible reactions of the freeze-out model. Forward rate constant k = A T^b exp(-Ea/(R T)). The reverse rate constant comes from the equilibrium constant (thermo.json), never from a second fit.",
+  "units": {
+   "A": "m^3/(mol s) for two-body reactions; m^6/(mol^2 s) for the three-body reaction",
+   "Ea": "J/mol",
+   "T": "K"
+  },
+  "third_body": "M is every species with efficiency 1; its concentration is the total concentration P/(R T)",
+  "source": "GRI-Mech 3.0 (Smith et al., http://www.me.berkeley.edu/gri_mech/), as distributed in Cantera 3.2.0, file gri30.yaml",
+  "status": "sourced"
+ },
+ "reactions": [
+  {
+   "id": "o_recombination",
+   "equation": "2 O + M <=> O2 + M",
+   "reactants": {
+    "O": 2.0
+   },
+   "products": {
+    "O2": 1.0
+   },
+   "third_body": true,
+   "A": 120000.00000000001,
+   "b": -1.0,
+   "Ea": 0.0
+  },
+  {
+   "id": "zeldovich_1",
+   "equation": "N + NO <=> N2 + O",
+   "reactants": {
+    "N": 1.0,
+    "NO": 1.0
+   },
+   "products": {
+    "N2": 1.0,
+    "O": 1.0
+   },
+   "third_body": false,
+   "A": 27000000.000000004,
+   "b": 0.0,
+   "Ea": 1485.3200000000002
+  },
+  {
+   "id": "zeldovich_2",
+   "equation": "N + O2 <=> NO + O",
+   "reactants": {
+    "N": 1.0,
+    "O2": 1.0
+   },
+   "products": {
+    "NO": 1.0,
+    "O": 1.0
+   },
+   "third_body": false,
+   "A": 9000.000000000002,
+   "b": 1.0,
+   "Ea": 27196.000000000004
+  }
+ ]
+}

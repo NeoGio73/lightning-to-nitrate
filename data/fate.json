@@ -1,0 +1,75 @@
+{
+ "_about": {
+  "what": "Stage 5: what happens to the NO after the flash. EVERYTHING HERE IS PROVISIONAL. The environmental chemist who co-authors the project reviews this file; expect it to change.",
+  "model": "First-order clock. NOx left = exp(-t / lifetime). What has gone has become nitric acid, which rain removes."
+ },
+ "steps": [
+  {
+   "id": "no_to_no2",
+   "equation": "NO + O3 -> NO2 + O2",
+   "timescale": {
+    "value": null,
+    "unit": "min",
+    "source": "Described as quick in the lightning literature; no value sourced yet",
+    "status": "to-verify",
+    "display": "minutes"
+   }
+  },
+  {
+   "id": "no2_to_hno3",
+   "equation": "NO2 + OH -> HNO3 (a third molecule carries off the energy)",
+   "timescale": {
+    "value": null,
+    "unit": "h",
+    "source": "See lifetime below",
+    "status": "to-verify",
+    "display": "hours to days"
+   }
+  },
+  {
+   "id": "hno3_to_nitrate",
+   "equation": "HNO3 -> H+ + NO3- in cloud water",
+   "timescale": {
+    "value": null,
+    "unit": "s",
+    "source": "Strong acid: dissolves and ionizes at once",
+    "status": "to-verify",
+    "display": "at once"
+   }
+  }
+ ],
+ "nox_lifetime": {
+  "default": {
+   "value": 3,
+   "unit": "h",
+   "source": "Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022) (the lifetime assumed near active storms; Allen et al., J. Geophys. Res. Atmos. 126, e2020JD034174 (2021) assume the same)",
+   "status": "to-verify"
+  },
+  "low": {
+   "value": 2,
+   "unit": "h",
+   "source": "Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "to-verify"
+  },
+  "high": {
+   "value": 48,
+   "unit": "h",
+   "source": "Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022)",
+   "status": "to-verify"
+  }
+ },
+ "release_height": {
+  "value": null,
+  "unit": "km",
+  "source": "Perez-Invernon et al., Atmos. Meas. Tech. 15, 3329 (2022) describes lightning as a major NOx source in the upper troposphere; no height sourced yet",
+  "status": "to-verify",
+  "display": "mostly high in the cloud"
+ },
+ "side_note_spark_lab": "In a sealed cell, NO2 also reacts with water directly: 3 NO2 + H2O <=> 2 HNO3 + NO (Wagner and Murray, J. Chem. Educ. 98, 1361 (2021)). The open atmosphere mainly uses the OH route above.",
+ "questions_for_the_reviewer": [
+  "Is a single first-order lifetime an acceptable picture at this level, and is 3 h the right default?",
+  "What fraction of lightning NOx should the tool say reaches the ground as nitrate, and over what distance?",
+  "Should the night-time route (NO2 + O3 -> NO3, then N2O5 and water) be named?",
+  "How should release height (in-cloud against cloud-to-ground flashes) change the lifetime?"
+ ]
+}

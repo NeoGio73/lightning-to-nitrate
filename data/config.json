@@ -1,0 +1,54 @@
+{
+ "title": "Lightning to Nitrate",
+ "title_note": "Working title. Change it here only; nothing else in the repository spells it out.",
+ "first_use": "CHM 1020, Spring 2027 (mode nonmajors). Finish that mode first.",
+ "modes": {
+  "nonmajors": {
+   "label": "Chemistry of air",
+   "for": "Chemistry for non-science majors: the air chapter",
+   "calculations": false,
+   "extra_credit_points": 6,
+   "code_prefix": "LA",
+   "code_secret": "JX0pjy5cwNr0UKuo0cJhQTkV"
+  },
+  "intro": {
+   "label": "Equations and moles",
+   "for": "Introductory chemistry",
+   "calculations": true,
+   "extra_credit_points": 6,
+   "code_prefix": "LI",
+   "code_secret": "AFyVyvY8zHfIBhbFm6YbeJnm"
+  },
+  "genchem1": {
+   "label": "Energy and gases",
+   "for": "General Chemistry I",
+   "calculations": true,
+   "extra_credit_points": 6,
+   "code_prefix": "LT",
+   "code_secret": "8qj3e3rHqxao7912t26MFQoz"
+  },
+  "genchem2": {
+   "label": "Equilibrium and rates",
+   "for": "General Chemistry II",
+   "calculations": true,
+   "extra_credit_points": 6,
+   "code_prefix": "LE",
+   "code_secret": "1uODeWW7ifY4BtMsX4EbpV2f"
+  }
+ },
+ "extra_credit_note": "The owner has not set points for this tool. 6 per mode is a placeholder taken from his other tools; he confirms or changes it.",
+ "features": {
+  "completion_code": true,
+  "code_registered": false,
+  "code_note": "Same scheme as the owner's other tools. The four prefixes and secrets are new and are not yet in the instructor's private checker; set code_registered to true once they are.",
+  "rain_data": false,
+  "rain_data_note": "Set to true by the build only when real snapshot files are in data/rain/. While false, stage 6 shows the published answer without the site chart."
+ },
+ "flash_safety": {
+  "max_flashes_per_second": 2,
+  "note": "WCAG 2.3.1 allows at most three flashes in any one second. Stay under it at every graphics setting."
+ },
+ "prelab_minutes": 20,
+ "run_minutes": 25,
+ "minutes_note": "Estimates written for this brief. The owner adjusts them. prelab_minutes is the reading time shown on the pre-game page."
+}

@@ -1,0 +1,1465 @@
+{
+ "_about": {
+  "what": "The pre-game page (prelab/index.html): the cover, the stage map, one section for each stage with its reading, its explorer and its 'In the tool' line, 'Before you start', the self-check and the sources.",
+  "pattern": "Laid out like the owner's two newest pre-game pages: CHM1025/daughter/prelab/index.html ('Daughter: pre-game review') and triplet/game/public/prelab/index.html ('Triplet: pre-flight briefing'). See section 7 of HANDOFF.md.",
+  "tokens": "A name in braces is replaced by that entry's value and unit from data/constants.json, as in data/stages.json. {peak_temperature} is the range in data/cooling.json. Five more come from data/config.json: {title}, {prelab_minutes}, {run_minutes}, {points} (the extra-credit points of the current mode) and {max_flashes} (flash_safety.max_flashes_per_second). An entry whose unit is 'pH' is printed with the unit first, as 'pH 5.6'.",
+  "marks": "**word** marks a key term: set it in bold. Formulas are typed plainly (N2, NO3-, H+, m^3, 10^9) and are set with proper subscripts and superscripts when the page is built. <=> is the equilibrium arrow, -> the reaction arrow, x the multiplication sign, dG, dH and dS the changes in G, H and S.",
+  "blocks": {
+   "p": "a paragraph",
+   "note": "a short aside, set apart",
+   "equation": "a displayed equation; 'say' is its reading for a screen reader",
+   "table": "a table filled in from the data file named in 'from' when the page is built; no value is typed here",
+   "equations_from": "the equations of data/fate.json (steps) or data/kinetics.json (reactions), shown as written there",
+   "figure": "one simple diagram, drawn by tools/build-prelab.mjs from the description in 'what'; 'caption' is printed under it",
+   "example": "a worked example, shown as numbered steps; tools/check.py recalculates its 'result'",
+   "modes": "any block may carry 'modes'; it is then shown only in those modes"
+  },
+  "says": "Each explorer's 'says' holds the sentences it shows besides its numbers, so that no science sentence is typed into the page's script.",
+  "controls": "Each explorer's 'controls' give its sliders (min, max, step, start), buttons and labels, so that no range is typed into the page's script.",
+  "known_answers": "Each explorer lists settings ('set' in words, 'at' as numbers) and the value it must then show. tools/check.py recalculates every one, and the page's browser test drives the explorer to each.",
+  "status_of_text": "The readings, examples and questions were written for this brief on 2026-11-30. The owner has not read them. Sections 5 and 6 are provisional and belong to the co-author. List all of it in REVIEW.md and print it in print.html.",
+  "voice": "Plain, second person, at the reading level of the course textbook for the mode. There is no story and there are no characters. The cover is styled as a storm briefing; it is not a memo from a fictional person."
+ },
+ "page": {
+  "document_title": "{title}: pre-game review",
+  "cover": {
+   "strip": [
+    "{title}",
+    "Storm briefing",
+    "Florida · a summer afternoon"
+   ],
+   "heading": "Storm briefing",
+   "blurb": "The pre-game review for {title}. Six stages, the chemistry you need at each one, and an explorer to try for each. Read it before the storm, try the explorers, then check yourself at the end.",
+   "start_button": "Follow the flash",
+   "start_note": "Not graded · about {prelab_minutes} minutes"
+  },
+  "notice": {
+   "label": "Read before the storm",
+   "text": "The explorers and the self-check need JavaScript. Everything else on this page works without it."
+  },
+  "briefing": {
+   "heading": "What you are about to follow",
+   "box_label": "Storm briefing · one flash, six stages",
+   "paragraphs": [
+    "On a summer afternoon in Florida, sea breezes from the two coasts meet over the middle of the peninsula. The air rises, a thundercloud builds, and lightning begins. Florida is at or near the top of the United States for lightning, with about {florida_density}.",
+    "Each flash heats a thread of air to {peak_temperature}. For a few hundredths of a second, the two main gases of air do something they refuse to do at ordinary temperatures: they react with each other. What they make ends up, hours or days later, dissolved in rain as nitrate, a plant nutrient.",
+    "In {title} you follow one flash through six stages, from the storm to a rain gauge. One section below covers each stage. Learn the ideas here, where nothing is timed and nothing is scored."
+   ],
+   "real_note": {
+    "label": "What is real",
+    "text": "All of it. This page has no story. The measured values come from published work, and each one is listed with its source at the bottom of the page. The amounts of NO are not drawn by hand: a small model of hot air calculates them, here and in the tool. The pictures are not to scale. The page is a study guide and is not graded.",
+    "textbook_line": "It goes with {chapter} of your textbook, {book}."
+   },
+   "map_heading": "One section for each stage"
+  }
+ },
+ "textbooks": {
+  "_about": "The textbook each mode's page refers to. A mode set to null shows no textbook line and no textbook entries in the stage map or the section headings. The owner fills these in.",
+  "nonmajors": {
+   "book": "Chemistry for Changing Times (Hill and McCreary), LibreTexts edition",
+   "chapter": "Chapter 13, Air",
+   "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/13%3A_Air",
+   "source": "Section numbers and titles read from the chapter's contents page on 2026-11-30. Which section goes with which stage is a proposal. The owner confirms both against his own course copy, whose numbering may differ.",
+   "status": "to-verify"
+  },
+  "intro": null,
+  "genchem1": null,
+  "genchem2": null
+ },
+ "sections": [
+  {
+   "id": "air",
+   "stage": 1,
+   "title": "Air that will not react",
+   "place": "The storm",
+   "chemistry": "What air is made of, and why nitrogen resists reacting",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "textbook": {
+    "nonmajors": "13.1 Earth's Atmosphere: Divisions and Composition"
+   },
+   "reading": [
+    {
+     "p": "Every breath you take is mostly nitrogen. Dry air is {air_N2} nitrogen, N2, and {air_O2} oxygen, O2. The small remainder is mostly argon."
+    },
+    {
+     "p": "Living things need nitrogen. It is in every protein and in DNA. But almost no living thing can use the N2 in air. Plants take up nitrogen only after it has been joined to other elements, in compounds such as nitrate, NO3-, and ammonium, NH4+. Turning N2 into compounds like these is called **nitrogen fixation**, or fixing nitrogen."
+    },
+    {
+     "p": "N2 is hard to fix because its two atoms are held together by a **triple bond**, one of the strongest bonds in chemistry. Breaking the bonds in a mole of N2 molecules takes {bond_N2}. (A mole is the chemist's counting unit; Stage 4 comes back to it.) The double bond in O2 takes {bond_O2}, about half as much. At ordinary temperatures, collisions between molecules are far too gentle to break either one. That is why nitrogen and oxygen stay mixed in air without reacting."
+    },
+    {
+     "p": "Nitrogen is fixed in three ways. **Microbes** in soil, in the roots of plants such as beans and clover, and in the sea do it with enzymes. **People** do it in fertilizer factories and, without meaning to, in hot engines and furnaces. **Lightning** does it with heat alone. This tool follows the third way."
+    },
+    {
+     "p": "A thunderstorm builds where warm, moist air rises. Inside the cloud, positive and negative electric charge separate into different regions. When the difference grows too large, it is released as a lightning flash, and for an instant the air in its channel reaches {peak_temperature}."
+    },
+    {
+     "figure": {
+      "id": "bonds",
+      "cells": [
+       {
+        "label": "N≡N",
+        "value": "bond_N2"
+       },
+       {
+        "label": "O=O",
+        "value": "bond_O2"
+       }
+      ],
+      "caption": "The bonds in the two main gases of air, and the energy it takes to break a mole of each. Not to scale.",
+      "what": "Two molecules side by side: N2 drawn with three bond lines and O2 with two, each labeled with its bond energy and unit from data/constants.json. Not to scale."
+     }
+    },
+    {
+     "p": "In a Lewis structure, N2 has a triple bond and one lone pair on each atom; O2 is drawn with a double bond. The bond energies above are the enthalpy changes for N2 -> 2 N and O2 -> 2 O at 298.15 K.",
+     "modes": [
+      "genchem1",
+      "genchem2"
+     ]
+    }
+   ],
+   "explorer": {
+    "id": "break_and_make",
+    "label": "BREAK AND MAKE",
+    "sub": "what does it cost to make NO?",
+    "what": "Three steps the student switches on in any order: break the bonds in 1 mol of N2 ({bond_N2} taken in), break the bonds in 1 mol of O2 ({bond_O2} taken in), form the bonds in 2 mol of NO (2 x {bond_NO} given out). An energy bar rises and falls with each step, and a sentence states the running total with its unit. With all three on, the sentence says that the total is the heat the reaction takes in, and that tables give {dH_table}; the small difference is rounding.",
+    "uses": [
+     "bond_N2",
+     "bond_O2",
+     "bond_NO",
+     "dH_table"
+    ],
+    "says": {
+     "start": "Nothing has happened yet. Switch the steps on, in any order.",
+     "all": "The bonds broken cost more than the bonds formed give back, so the reaction takes in heat. Tables give {dH_table}; the small difference is rounding."
+    },
+    "controls": {
+     "steps": [
+      {
+       "key": "break_N2",
+       "label": "Break the bonds in 1 mol of N2",
+       "value": "bond_N2",
+       "times": 1,
+       "sign": 1
+      },
+      {
+       "key": "break_O2",
+       "label": "Break the bonds in 1 mol of O2",
+       "value": "bond_O2",
+       "times": 1,
+       "sign": 1
+      },
+      {
+       "key": "form_NO",
+       "label": "Form the bonds in 2 mol of NO",
+       "value": "bond_NO",
+       "times": 2,
+       "sign": -1
+      }
+     ]
+    },
+    "known_answers": [
+     {
+      "id": "x1_break",
+      "set": "the two breaking steps on, the forming step off",
+      "at": {
+       "break_N2": 1,
+       "break_O2": 1,
+       "form_NO": 0
+      },
+      "expect": {
+       "value": 1443,
+       "unit": "kJ taken in"
+      }
+     },
+     {
+      "id": "x1_net",
+      "set": "all three steps on",
+      "at": {
+       "break_N2": 1,
+       "break_O2": 1,
+       "form_NO": 1
+      },
+      "expect": {
+       "value": 181,
+       "unit": "kJ taken in for every 2 mol of NO"
+      }
+     }
+    ]
+   },
+   "in_tool": "In Stage 1 you watch two sea breezes meet over Florida and a thundercloud grow and charge. Then you trigger a flash yourself and read how hot the channel gets."
+  },
+  {
+   "id": "balance",
+   "stage": 2,
+   "title": "Heat changes the balance",
+   "place": "Inside the channel",
+   "chemistry": "Equilibrium, and how heat shifts it",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "textbook": {
+    "nonmajors": "13.2 Chemistry of the Atmosphere"
+   },
+   "reading": [
+    {
+     "p": "When air gets hot enough, nitrogen and oxygen react to make a colorless gas, **nitrogen monoxide**, NO (also called nitric oxide):"
+    },
+    {
+     "equation": "N2 + O2 <=> 2 NO",
+     "say": "One molecule of nitrogen and one molecule of oxygen are in balance with two molecules of nitrogen monoxide."
+    },
+    {
+     "p": "The equation is balanced: two nitrogen atoms and two oxygen atoms on each side. Because the reaction takes in heat, heat can be written in as a reactant: N2 + O2 + heat <=> 2 NO.",
+     "modes": [
+      "intro"
+     ]
+    },
+    {
+     "p": "The double arrow means the reaction runs both ways. N2 and O2 combine to make NO, and at the same time NO molecules break back down into N2 and O2. When the two directions go at the same rate, the amounts stop changing. That state is called **equilibrium**. This page calls it the balance."
+    },
+    {
+     "p": "Where the balance sits depends on temperature. Making NO takes in heat, {dH_table} for the equation as written. A reaction that takes in heat is **endothermic**. Heating a mixture that is at equilibrium pushes the balance toward the side that takes in heat, so hotter air holds more NO."
+    },
+    {
+     "note": "Temperatures on this page are in kelvins, K. Room temperature is about 300 K."
+    },
+    {
+     "table": {
+      "caption": "Air at equilibrium at a pressure of 1 atm",
+      "from": "reference.equilibrium",
+      "rows_at_K": [
+       300,
+       1000,
+       2000,
+       3000,
+       3500,
+       4000,
+       5000,
+       6000
+      ],
+      "columns": [
+       "Temperature (K)",
+       "NO (% of all particles)",
+       "O atoms (%)",
+       "N atoms (%)"
+      ],
+      "note": "Filled in from data/reference.json when the page is built. Show values below 0.001 % as 'less than 0.001 %'."
+     }
+    },
+    {
+     "p": "At room temperature the balance lies so far toward N2 and O2 that air holds essentially no NO. The amount climbs with temperature and peaks near {peak_T}, where {peak_x_NO} of the particles are NO. Hotter than that, the NO falls again, because the heat now pulls molecules apart into single atoms, the O2 first."
+    },
+    {
+     "p": "A lightning channel starts far hotter than the peak, at {peak_temperature}. At that temperature there are no molecules at all, only atoms and charged particles. The NO forms as the channel cools down through a few thousand kelvins. How much of it survives depends on how fast the channel cools, which is Stage 3."
+    },
+    {
+     "p": "The enthalpy change of a reaction can be worked out from standard enthalpies of formation: add them up for the products and subtract the sum for the reactants. An element in its standard state, such as N2(g) or O2(g), has an enthalpy of formation of zero.",
+     "modes": [
+      "genchem1"
+     ]
+    },
+    {
+     "p": "The **equilibrium constant**, K, puts a number on where the balance sits. For this reaction K = (P_NO)^2 / (P_N2 x P_O2). K is tied to the standard free-energy change by K = exp(-dG/(RT)), with dG = dH - T dS and R = {gas_constant}. Here K is {K_298} at 298 K and {K_2000} at 2,000 K.",
+     "modes": [
+      "genchem2"
+     ]
+    },
+    {
+     "example": {
+      "id": "e2_K3000",
+      "title": "dG and K at 3,000 K",
+      "modes": [
+       "genchem2"
+      ],
+      "steps": [
+       "dG = dH - T dS = 180.6 kJ/mol - (3,000 K)(0.0249 kJ/(mol K)) = 105.9 kJ/mol",
+       "K = exp(-dG/(RT)) = exp(-105,900 J/mol / (8.314 J/(mol K) x 3,000 K)) = exp(-4.246) = 0.0143 (K has no unit)",
+       "K is still far below 1, so most of the air is still N2 and O2. This estimate uses the 298 K values of dH and dS; the tool's model lets them change with temperature."
+      ],
+      "result": {
+       "value": 0.0143,
+       "unit": "(no unit)"
+      },
+      "show_model_value": "K_no(3000) from src/model.js, printed beside the estimate"
+     }
+    }
+   ],
+   "explorer": {
+    "id": "balance_slider",
+    "label": "WHERE THE BALANCE SITS",
+    "sub": "slide the temperature",
+    "what": "A temperature slider from 300 K to 6,000 K in steps of 100 K. Bars show N2, O2, NO, O atoms and N atoms as percentages of all particles, read from the equilibrium table in data/reference.json. Because NO stays small, a second NO bar is magnified ten times and labeled so. A sentence under the bars states the temperature and the NO percentage with their units. A 'Is this the most NO?' button says whether the slider is within 100 K of {peak_T}.",
+    "uses": [
+     "peak_T",
+     "peak_x_NO"
+    ],
+    "says": {
+     "peak_yes": "Yes. The most NO comes near {peak_T}, where it reaches {peak_x_NO}.",
+     "hotter": "Not yet. Try hotter.",
+     "cooler": "Not yet. Try cooler."
+    },
+    "controls": {
+     "T_K": {
+      "min": 300,
+      "max": 6000,
+      "step": 100,
+      "start": 300
+     },
+     "peak_within_K": 100,
+     "magnify_NO": 10
+    },
+    "known_answers": [
+     {
+      "id": "x2_2000",
+      "set": "slider at 2,000 K",
+      "at": {
+       "T_K": 2000
+      },
+      "expect": {
+       "value": 0.76,
+       "unit": "% NO"
+      }
+     },
+     {
+      "id": "x2_3500",
+      "set": "slider at 3,500 K",
+      "at": {
+       "T_K": 3500
+      },
+      "expect": {
+       "value": 5.06,
+       "unit": "% NO"
+      }
+     },
+     {
+      "id": "x2_5000",
+      "set": "slider at 5,000 K",
+      "at": {
+       "T_K": 5000
+      },
+      "expect": {
+       "value": 1.82,
+       "unit": "% NO"
+      }
+     }
+    ]
+   },
+   "in_tool": "In Stage 2 you hold a parcel of channel air and set its temperature with a slider, from 300 K to 6,000 K. Bars show what the air is made of at each temperature, and you hunt for the temperature that gives the most NO."
+  },
+  {
+   "id": "freeze",
+   "stage": 3,
+   "title": "Fast cooling freezes the mixture",
+   "place": "The cool-down",
+   "chemistry": "Reaction rates and freeze-out",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "textbook": {
+    "nonmajors": "13.4 Automobile Emissions"
+   },
+   "reading": [
+    {
+     "p": "The balance tells you how much NO hot air can hold. It does not tell you how long the air takes to get there. That is a question of **reaction rate**, and rates depend very strongly on temperature."
+    },
+    {
+     "table": {
+      "caption": "Time for air to get nine-tenths of the way to its NO balance",
+      "from": "reference.relaxation",
+      "columns": [
+       "Temperature (K)",
+       "Time"
+      ],
+      "note": "Filled in from data/reference.json when the page is built. Give each time in the unit that reads best (microseconds, milliseconds, seconds or hours), always with the unit."
+     }
+    },
+    {
+     "p": "Air at 4,000 K reaches its balance in less than a thousandth of a second. Air at 2,000 K needs several seconds. Air at 1,500 K needs most of a day."
+    },
+    {
+     "p": "Now look at how fast a lightning channel cools."
+    },
+    {
+     "table": {
+      "caption": "Temperature at the center of a lightning channel after the flash",
+      "from": "cooling.nodes",
+      "only_status": "sourced",
+      "columns": [
+       "Time after the flash (ms)",
+       "Temperature (K)"
+      ],
+      "note": "Filled in from the sourced nodes of data/cooling.json when the page is built."
+     }
+    },
+    {
+     "p": "Put the two tables side by side. Above about 3,000 K the reactions are faster than the cooling, so the amount of NO keeps up with the balance. By 2,000 K the reactions need seconds, and the channel does not wait. The NO made while the air was hot has no time to break back down. It is left behind. Chemists say it is **frozen in**, and they call the moment it happens **freeze-out**."
+    },
+    {
+     "p": "In the model behind this tool, {frozen_x_NO} of the heated air is still NO when the channel is cold, even though the balance at room temperature allows essentially none. Published work puts freeze-out at {freeze_out_T_published}."
+    },
+    {
+     "p": "So the NO that a flash leaves behind is set by speed, not by where the balance finally lies. The same thing happens wherever air is heated and then cooled quickly, including inside a car engine. That is why engines make NO too."
+    },
+    {
+     "p": "A rate constant rises with temperature as k = A exp(-Ea/(RT)). The larger the activation energy, Ea, the more sharply the rate falls as the gas cools. Three reactions carry the chemistry in the tool's model. The slow one is an oxygen atom attacking N2, because it has to break the triple bond.",
+     "modes": [
+      "genchem2"
+     ]
+    },
+    {
+     "equations_from": "kinetics.reactions",
+     "modes": [
+      "genchem2"
+     ]
+    }
+   ],
+   "explorer": {
+    "id": "cooling_race",
+    "label": "RACE THE COOLING",
+    "sub": "pick how fast the channel cools",
+    "what": "Buttons for three of the cooling speeds in data/cooling.json: lightning (scale 1), 100 times slower and 100,000 times slower. Each shows the NO left when the air is cold, from the freeze_out runs in data/reference.json, as a bar beside a fixed bar for the most NO the balance ever allows, {peak_x_NO}. A sentence states the cooling speed and the NO left with its unit.",
+    "uses": [
+     "peak_x_NO",
+     "frozen_x_NO"
+    ],
+    "says": {
+     "after": "The most the balance ever allows is {peak_x_NO}. The slower the cooling, the more NO has time to break back down."
+    },
+    "controls": {
+     "scales": [
+      {
+       "scale": 1,
+       "label": "Lightning"
+      },
+      {
+       "scale": 100,
+       "label": "100 times slower"
+      },
+      {
+       "scale": 100000,
+       "label": "100,000 times slower"
+      }
+     ]
+    },
+    "known_answers": [
+     {
+      "id": "x3_1",
+      "set": "lightning",
+      "at": {
+       "scale": 1
+      },
+      "expect": {
+       "value": 1.26,
+       "unit": "% NO left"
+      }
+     },
+     {
+      "id": "x3_100",
+      "set": "100 times slower",
+      "at": {
+       "scale": 100
+      },
+      "expect": {
+       "value": 0.81,
+       "unit": "% NO left"
+      }
+     },
+     {
+      "id": "x3_100000",
+      "set": "100,000 times slower",
+      "at": {
+       "scale": 100000
+      },
+      "expect": {
+       "value": 0.2,
+       "unit": "% NO left"
+      }
+     }
+    ]
+   },
+   "in_tool": "In Stage 3 you let the channel cool and watch two lines pull apart: the NO the balance allows, and the NO actually there. Then you slow the cooling down, as far as 100,000 times, and see what changes."
+  },
+  {
+   "id": "per_flash",
+   "stage": 4,
+   "title": "How much one flash makes",
+   "place": "Per flash",
+   "chemistry": "Moles, mass and scaling up",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "textbook": {
+    "nonmajors": "13.2 Chemistry of the Atmosphere"
+   },
+   "reading": [
+    {
+     "p": "Chemists count molecules by the **mole**. A mole is a counting unit, in the way a dozen is, but far larger, so that a mole of molecules is an amount you can weigh. The **molar mass** of NO is {molar_mass_NO}: each mole of NO weighs that many grams."
+    },
+    {
+     "p": "Avogadro's number, the number of particles in one mole, is {avogadro}.",
+     "modes": [
+      "intro",
+      "genchem1",
+      "genchem2"
+     ]
+    },
+    {
+     "p": "A review of the published measurements puts the NO made by one flash at about {no_per_flash}. That is {no_mass_per_flash} of NO, holding {n_mass_per_flash} of nitrogen. A newer satellite study gives {no_per_flash_optical} when the flashes are counted by a sensor in orbit, and {no_per_flash_radio} when they are counted by radio sensors on the ground."
+    },
+    {
+     "p": "The plus-or-minus matters. Flashes differ in length and energy, and the NO spreads out and reacts before anyone can measure it. An honest value carries its uncertainty. In the tool you will see the range drawn as a band."
+    },
+    {
+     "p": "One flash is small. But across the whole Earth there are {global_flash_rate}, day and night. Added up over a year, lightning fixes between {global_lightning_N_low} and {global_lightning_N_high}. (Tg N is short for teragrams of nitrogen. One **teragram** is a million metric tons.)"
+    },
+    {
+     "p": "How does that compare? All nitrogen fixation, by microbes, people and lightning together, comes to {fixation_total}, and {fixation_human} of that is human-made, mostly fertilizer. Lightning's share is about {lightning_share_of_fixation}, the smallest of the three. It still matters, because lightning makes its nitrogen oxides high in the air, far from any farm or factory: about {lightning_share_of_NOx} of all the nitrogen oxides released worldwide."
+    },
+    {
+     "example": {
+      "id": "e4_mass",
+      "title": "Moles to mass",
+      "modes": [
+       "intro",
+       "genchem1",
+       "genchem2"
+      ],
+      "steps": [
+       "Suppose a flash made 100 mol of NO.",
+       "Mass of NO = 100 mol x 30.006 g/mol = 3,001 g = 3.00 kg",
+       "Each mole of NO holds one mole of N. Mass of nitrogen = 100 mol x 14.007 g/mol = 1,401 g = 1.40 kg"
+      ],
+      "result": {
+       "value": 3.0,
+       "unit": "kg"
+      }
+     }
+    },
+    {
+     "example": {
+      "id": "e4_molecules",
+      "title": "Molecules to moles",
+      "modes": [
+       "genchem1"
+      ],
+      "steps": [
+       "Laboratory sparks make about {yield_per_joule} of NO. Take a flash of 1.0 x 10^9 J.",
+       "Molecules of NO = (9 x 10^16 molecules/J)(1.0 x 10^9 J) = 9 x 10^25 molecules",
+       "Moles of NO = 9 x 10^25 molecules / (6.022 x 10^23 molecules/mol) = 149 mol"
+      ],
+      "result": {
+       "value": 149,
+       "unit": "mol"
+      }
+     }
+    },
+    {
+     "example": {
+      "id": "e4_gas",
+      "title": "The volume of a gas",
+      "modes": [
+       "genchem1"
+      ],
+      "steps": [
+       "What volume do 1,000 mol of air fill at 1 atm (101,325 Pa) and 298.15 K?",
+       "V = nRT/P = (1,000 mol)(8.314 J/(mol K))(298.15 K) / (101,325 Pa) = 24.5 m^3"
+      ],
+      "result": {
+       "value": 24.5,
+       "unit": "m^3"
+      }
+     }
+    },
+    {
+     "example": {
+      "id": "e4_year",
+      "title": "From one flash to one year",
+      "modes": [
+       "genchem1",
+       "genchem2"
+      ],
+      "steps": [
+       "Suppose every flash made 100 mol of NO, and so fixed 100 mol of N.",
+       "Each second: 100 mol/flash x 44 flashes/s = 4,400 mol/s",
+       "Each year: 4,400 mol/s x 31,557,600 s/year = 1.389 x 10^11 mol/year",
+       "As mass: 1.389 x 10^11 mol/year x 14.007 g/mol = 1.94 x 10^12 g/year = 1.94 Tg N/year"
+      ],
+      "result": {
+       "value": 1.94,
+       "unit": "Tg N/year"
+      }
+     }
+    }
+   ],
+   "explorer": {
+    "id": "scale_up",
+    "label": "ONE FLASH, ONE YEAR",
+    "sub": "set the NO per flash and scale it to the whole Earth",
+    "what": "A slider for the NO made by one flash, from 100 mol to 400 mol in steps of 10 mol (the range of {no_per_flash}), starting at 250 mol. Three results update, each with its unit: the mass of nitrogen in one flash (moles x {molar_mass_N}), the nitrogen fixed worldwide in one second (x {global_flash_rate}), and in one year (x {seconds_per_year}), in Tg N/year. The year value is drawn as a marker on a bar that shades the published range, {global_lightning_N_low} to {global_lightning_N_high}.",
+    "uses": [
+     "no_per_flash",
+     "molar_mass_N",
+     "global_flash_rate",
+     "seconds_per_year",
+     "global_lightning_N_low",
+     "global_lightning_N_high"
+    ],
+    "says": {
+     "inside": "That is inside the published range.",
+     "outside": "That is just outside the published range."
+    },
+    "controls": {
+     "no_mol": {
+      "min": 100,
+      "max": 400,
+      "step": 10,
+      "start": 250
+     },
+     "bar_max_Tg": 10
+    },
+    "known_answers": [
+     {
+      "id": "x4_100",
+      "set": "slider at 100 mol",
+      "at": {
+       "no_mol": 100
+      },
+      "expect": {
+       "value": 1.94,
+       "unit": "Tg N/year"
+      }
+     },
+     {
+      "id": "x4_250",
+      "set": "slider at 250 mol",
+      "at": {
+       "no_mol": 250
+      },
+      "expect": {
+       "value": 4.86,
+       "unit": "Tg N/year"
+      }
+     },
+     {
+      "id": "x4_400",
+      "set": "slider at 400 mol",
+      "at": {
+       "no_mol": 400
+      },
+      "expect": {
+       "value": 7.78,
+       "unit": "Tg N/year"
+      }
+     }
+    ]
+   },
+   "in_tool": {
+    "default": "In Stage 4 you see what one flash makes, set against the published range, and scale it up to the whole Earth for a year.",
+    "genchem1": "In Stage 4 you work out the NO in one flash by two routes, from the flash's energy and from the air it heats, set both against the published range, and scale the result up to the whole Earth for a year.",
+    "genchem2": "In Stage 4 you see the NO in one flash reached by two routes, from the flash's energy and from the air it heats, set against the published range, and you scale it up to the whole Earth for a year."
+   }
+  },
+  {
+   "id": "acid",
+   "stage": 5,
+   "title": "From gas to acid to rain",
+   "place": "From NO to nitrate",
+   "chemistry": "Nitric acid, nitrate and pH",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "provisional": true,
+   "textbook": {
+    "nonmajors": "13.6 Acid Rain: Air Pollution, Water Pollution"
+   },
+   "reading": [
+    {
+     "p": "The NO does not stay NO for long. Within minutes it reacts with ozone in the air and becomes **nitrogen dioxide**, NO2, a brown gas. Chemists write the two gases together as **NOx**."
+    },
+    {
+     "p": "Over the next hours to days, NO2 is turned into **nitric acid**, HNO3."
+    },
+    {
+     "equations_from": "fate.steps"
+    },
+    {
+     "p": "Nitric acid dissolves easily in cloud droplets. In water it comes apart completely into a hydrogen ion, H+, and a **nitrate** ion, NO3-. An acid that comes apart completely is a **strong acid**."
+    },
+    {
+     "p": "The amount of H+ in water is reported as **pH**. The lower the pH, the more acidic the water, and each step of one pH unit means ten times as much H+. Pure water is {pH_pure_water}. Rain is slightly acidic even in clean air, about {rain_pH_natural}, because carbon dioxide dissolves in it and makes a weak acid, carbonic acid. Nitric acid, along with sulfuric acid from burning fuels that hold sulfur, pushes the pH lower. That is **acid rain**."
+    },
+    {
+     "p": "Nitrate is also a nutrient. Rain that carries it fertilizes soil. In lakes, lagoons and estuaries, too much of it can feed blooms of algae."
+    },
+    {
+     "figure": {
+      "id": "chain",
+      "labels": [
+       "NO",
+       "NO2",
+       "HNO3",
+       "H+ and NO3- in a raindrop"
+      ],
+      "caption": "What becomes of the NO, and how long each step takes.",
+      "what": "A chain of four boxes with arrows: NO, NO2, HNO3, then H+ and NO3- inside a raindrop. Under each arrow, the time it takes, from the 'display' words in data/fate.json."
+     }
+    },
+    {
+     "p": "To find an oxidation number, give oxygen -2 and hydrogen +1, then solve for the atom you want so that the numbers add up to the charge. In NH4+, the unknown number plus 4(+1) must equal +1, so nitrogen is -3. In N2 it is 0.",
+     "modes": [
+      "genchem1"
+     ]
+    },
+    {
+     "p": "When something is removed at a rate proportional to how much is left, the loss is first order: fraction left = exp(-t / lifetime).",
+     "modes": [
+      "genchem2"
+     ]
+    },
+    {
+     "example": {
+      "id": "e5_first_order",
+      "title": "First-order loss",
+      "modes": [
+       "genchem2"
+      ],
+      "steps": [
+       "After one lifetime, fraction left = exp(-1) = 0.368, or 36.8%",
+       "After three lifetimes, fraction left = exp(-3) = 0.050, or 5.0%"
+      ],
+      "result": {
+       "value": 5.0,
+       "unit": "%"
+      }
+     }
+    }
+   ],
+   "explorer": {
+    "id": "acid_drop",
+    "label": "ACID IN A RAINDROP",
+    "sub": "add nitric acid and watch the pH",
+    "what": "A pH scale from 0 to 14 with two fixed markers, pure water at {pH_pure_water} and clean rain at {rain_pH_natural}, and a third marker that the student moves by adding nitric acid with a slider, from 0 to 100 micromoles per liter in steps of 5. The pH is calculated as described under 'model', not looked up. A sentence states the nitric acid added and the pH. In mode nonmajors the slider also carries words (none, a little, more, a lot). Say under the explorer that the slider range is for exploring and is not a measurement.",
+    "model": "Clean rain holds H+ from carbonic acid only; call its concentration h0 = 10^(-pH) mol/L, with the pH of {rain_pH_natural}. With N mol/L of nitric acid added, the charge balance h = h0^2/h + N gives h = (N + sqrt(N^2 + 4 h0^2)) / 2, and pH = -log10(h). Sulfate, ammonium and sea salt are left out.",
+    "uses": [
+     "rain_pH_natural",
+     "pH_pure_water"
+    ],
+    "says": {
+     "zero": "Clean rain, slightly acidic from carbon dioxide alone.",
+     "more": "Lower than clean rain: more H+, more acidic.",
+     "range_note": "The slider range is for exploring. It is not a measurement."
+    },
+    "controls": {
+     "nitric_umol_per_L": {
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "start": 0
+     },
+     "scale": [
+      0,
+      14
+     ],
+     "words": [
+      {
+       "from": 0,
+       "word": "none"
+      },
+      {
+       "from": 5,
+       "word": "a little"
+      },
+      {
+       "from": 35,
+       "word": "more"
+      },
+      {
+       "from": 70,
+       "word": "a lot"
+      }
+     ]
+    },
+    "known_answers": [
+     {
+      "id": "x5_0",
+      "set": "slider at 0 micromoles per liter",
+      "at": {
+       "nitric_umol_per_L": 0
+      },
+      "expect": {
+       "value": 5.6,
+       "unit": "pH"
+      }
+     },
+     {
+      "id": "x5_10",
+      "set": "slider at 10 micromoles per liter",
+      "at": {
+       "nitric_umol_per_L": 10
+      },
+      "expect": {
+       "value": 4.97,
+       "unit": "pH"
+      }
+     },
+     {
+      "id": "x5_100",
+      "set": "slider at 100 micromoles per liter",
+      "at": {
+       "nitric_umol_per_L": 100
+      },
+      "expect": {
+       "value": 4.0,
+       "unit": "pH"
+      }
+     }
+    ]
+   },
+   "in_tool": "In Stage 5 you rise above the cloud and follow the NO downwind for hours as it becomes NO2, then nitric acid, then nitrate in cloud water. You choose when to make it rain."
+  },
+  {
+   "id": "rain",
+   "stage": 6,
+   "title": "Measuring rain",
+   "place": "The rain gauge",
+   "chemistry": "Concentration, deposition and reading data",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "provisional": true,
+   "textbook": {
+    "nonmajors": "13.6 Acid Rain: Air Pollution, Water Pollution"
+   },
+   "reading": [
+    {
+     "p": "How do we know what is in rain? In the United States, the National Atmospheric Deposition Program collects rain every week at {nadp_ntn_sites} and measures what is dissolved in it. The results are posted on the program's website."
+    },
+    {
+     "p": "Nitrate in rain is reported as a **concentration**, in milligrams of nitrate per liter of rain water (mg/L). Concentration alone does not tell you how much nitrate reached the ground, because a drizzle and a downpour deliver very different amounts of water. The amount delivered is called **wet deposition**:"
+    },
+    {
+     "equation": "nitrate deposited (mg per square meter) = concentration (mg/L) x rainfall (mm)",
+     "say": "Nitrate deposited, in milligrams per square meter, equals the concentration in milligrams per liter times the rainfall in millimeters."
+    },
+    {
+     "p": "The units work because 1 millimeter of rain on 1 square meter of ground is exactly 1 liter of water."
+    },
+    {
+     "p": "Lightning is counted too, by networks of radio sensors on the ground and by cameras on weather satellites."
+    },
+    {
+     "p": "Computer models of the atmosphere, checked against the rain measurements, estimate that lightning raised the nitrate and related nitrogen compounds delivered by rain over the eastern United States by {wet_deposition_increase} in the summer of 2006, and that it supplied about {wet_deposition_share} of them across the contiguous United States in July 2016."
+    },
+    {
+     "p": "Two cautions. A weekly rain sample mixes everything that fell that week: it can show a season, but it cannot be traced to one storm. And lightning is never the only source. Cars, power plants and soils release nitrogen oxides too."
+    },
+    {
+     "p": "The chart in Stage 6 has two vertical scales, one for nitrate and one for lightning. Read each set of marks against its own axis and its own unit."
+    },
+    {
+     "figure": {
+      "id": "liter",
+      "labels": {
+       "side": "1 m",
+       "depth": "1 mm",
+       "volume": "= 1 L of water",
+       "alt": "A square of ground one meter on a side, covered by water one millimeter deep."
+      },
+      "caption": "One millimeter of rain on one square meter of ground is one liter of water. Not to scale.",
+      "what": "A rain collector beside a square of ground 1 m on a side, covered by water 1 mm deep, labeled '1 mm of rain on 1 square meter = 1 L'. Not to scale."
+     }
+    },
+    {
+     "example": {
+      "id": "e6_deposition",
+      "title": "From concentration to deposition",
+      "modes": [
+       "intro",
+       "genchem1",
+       "genchem2"
+      ],
+      "steps": [
+       "A week's rain holds 0.80 mg/L of nitrate, and 25 mm of rain fell.",
+       "25 mm of rain puts 25 L of water on each square meter.",
+       "Nitrate deposited = 0.80 mg/L x 25 L per square meter = 20 mg per square meter"
+      ],
+      "result": {
+       "value": 20.0,
+       "unit": "mg per square meter"
+      }
+     }
+    },
+    {
+     "example": {
+      "id": "e6_molar",
+      "title": "Milligrams per liter to moles per liter",
+      "modes": [
+       "genchem1",
+       "genchem2"
+      ],
+      "steps": [
+       "The molar mass of the nitrate ion is {molar_mass_NO3}, or 62,004 mg/mol.",
+       "0.62 mg/L / (62,004 mg/mol) = 1.0 x 10^-5 mol/L"
+      ],
+      "result": {
+       "value": 1.0,
+       "unit": "x 10^-5 mol/L"
+      }
+     }
+    }
+   ],
+   "explorer": {
+    "id": "deposition",
+    "label": "HOW MUCH CAME DOWN?",
+    "sub": "set the concentration and the rainfall",
+    "what": "Two sliders: nitrate in the rain, from 0 mg/L to 3 mg/L in steps of 0.1 mg/L, and rainfall, from 0 mm to 150 mm in steps of 5 mm. The result is the nitrate deposited on one square meter, in mg, and the same amount in kilograms per hectare (1 mg per square meter = 0.01 kg per hectare). In the three calculating modes, also show it as nitrogen: multiply by {molar_mass_N} and divide by {molar_mass_NO3}. Say under the explorer that the slider ranges are for exploring and are not measurements. No site values appear here.",
+    "uses": [
+     "molar_mass_N",
+     "molar_mass_NO3"
+    ],
+    "says": {
+     "range_note": "The slider ranges are for exploring. They are not measurements."
+    },
+    "controls": {
+     "nitrate_mg_per_L": {
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "start": 1
+     },
+     "rain_mm": {
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "start": 50
+     }
+    },
+    "known_answers": [
+     {
+      "id": "x6_mg",
+      "set": "1.0 mg/L and 50 mm",
+      "at": {
+       "nitrate_mg_per_L": 1.0,
+       "rain_mm": 50
+      },
+      "expect": {
+       "value": 50,
+       "unit": "mg of nitrate per square meter"
+      }
+     },
+     {
+      "id": "x6_kg",
+      "set": "1.0 mg/L and 50 mm",
+      "at": {
+       "nitrate_mg_per_L": 1.0,
+       "rain_mm": 50
+      },
+      "expect": {
+       "value": 0.5,
+       "unit": "kg of nitrate per hectare"
+      }
+     },
+     {
+      "id": "x6_n",
+      "set": "1.0 mg/L and 50 mm, a calculating mode",
+      "at": {
+       "nitrate_mg_per_L": 1.0,
+       "rain_mm": 50
+      },
+      "expect": {
+       "value": 11.3,
+       "unit": "mg of nitrogen per square meter"
+      }
+     }
+    ]
+   },
+   "in_tool": "In Stage 6 you stand at a rain collector in Florida and read a year of nitrate in rain beside a year of lightning counts."
+  }
+ ],
+ "before_you_start": {
+  "heading": "Before you start",
+  "blocks": [
+   {
+    "id": "tries",
+    "title": "Tries and points",
+    "items": [
+     {
+      "text": "Nothing locks you out. A wrong answer gives a hint and another try. After three tries the tool shows the explanation, and you go on."
+     },
+     {
+      "text": "A wrong answer never costs points.",
+      "needs": "completion_code"
+     },
+     {
+      "text": "Finish all six stages and the summary and you get a **completion code**, worth {points} points of extra credit. You type your username at the end, and you enter the code where your instructor tells you to.",
+      "needs": "completion_code"
+     }
+    ]
+   },
+   {
+    "id": "controls",
+    "title": "Controls",
+    "note_for_build": "Correct this table to match what was built. It is not science text.",
+    "rows": [
+     [
+      "Tab, Shift + Tab",
+      "Move between buttons, sliders and answers"
+     ],
+     [
+      "Enter or Space",
+      "Press a button or pick an answer"
+     ],
+     [
+      "Left and right arrows",
+      "Move a slider one step (Page Up and Page Down take bigger steps)"
+     ],
+     [
+      "Mouse or finger",
+      "Drag in the 3D view to look around; drag a slider; tap a button"
+     ],
+     [
+      "Top bar",
+      "Stage picker, Sound, Graphics, Reduce flashes, About"
+     ]
+    ]
+   },
+   {
+    "id": "need",
+    "title": "What you need",
+    "items": [
+     {
+      "text": "A current version of Chrome, Edge, Firefox or Safari, on a computer, a Chromebook, a tablet or a phone."
+     },
+     {
+      "text": "The tool checks your device's graphics on its start screen and picks a setting. You can change it there."
+     },
+     {
+      "text": "About {run_minutes} minutes. The tool remembers which stages you have finished, in this browser only, so you can stop and come back on the same device."
+     },
+     {
+      "text": "Sound is off until you turn it on, and nothing depends on hearing it."
+     },
+     {
+      "text": "A calculator. The Numbers tab lists every value a task needs, with its unit.",
+      "modes": [
+       "intro",
+       "genchem1",
+       "genchem2"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "expect",
+    "title": "What to expect",
+    "items": [
+     {
+      "text": "Lightning flashes. The tool never flashes the whole screen, and never shows more than {max_flashes} flashes in one second. If flashing lights bother you, turn on **Reduce flashes** in the top bar: each flash becomes a slow glow. It is already on if your device is set to reduce motion."
+     },
+     {
+      "text": "The lightning at the top of this page keeps to the same limit. Its switch turns it off, and it stays off if your device is set to reduce motion."
+     }
+    ]
+   },
+   {
+    "id": "privacy",
+    "title": "Your privacy",
+    "items": [
+     {
+      "text": "The tool and this page collect nothing. No names, answers or scores are stored or sent."
+     },
+     {
+      "text": "The username you type for the completion code is used on your own device to make the code. It is not stored and not sent.",
+      "needs": "completion_code"
+     }
+    ]
+   }
+  ]
+ },
+ "check_yourself": {
+  "heading": "Check yourself",
+  "intro": "Not graded. Pick an answer to see whether it is right and why. You can change your answer as often as you like.",
+  "closing": {
+   "line": "Ready? The storm is building.",
+   "button": "Follow the flash"
+  }
+ },
+ "questions": [
+  {
+   "id": "p1",
+   "section": "air",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Which gas makes up most of the air?",
+   "options": [
+    "Nitrogen",
+    "Oxygen",
+    "Carbon dioxide",
+    "Argon"
+   ],
+   "answer": 0,
+   "why": "Dry air is {air_N2} nitrogen."
+  },
+  {
+   "id": "p2",
+   "section": "air",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "What does 'fixing nitrogen' mean?",
+   "options": [
+    "Turning N2 into compounds that living things can use",
+    "Repairing damaged nitrogen molecules",
+    "Removing nitrogen from the air for good",
+    "Cooling nitrogen into a liquid"
+   ],
+   "answer": 0,
+   "why": "Plants cannot use N2. They need nitrogen in compounds such as nitrate."
+  },
+  {
+   "id": "p7",
+   "section": "air",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Which of these does NOT fix nitrogen?",
+   "options": [
+    "Rain washing dust out of the air",
+    "Lightning",
+    "Certain microbes",
+    "Fertilizer factories"
+   ],
+   "answer": 0,
+   "why": "Rain moves nitrogen compounds from the air to the ground, but it does not make them from N2."
+  },
+  {
+   "id": "p3",
+   "section": "balance",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Heating air to several thousand kelvins makes a small amount of which gas?",
+   "options": [
+    "Nitrogen monoxide, NO",
+    "Helium",
+    "Methane",
+    "Ammonia"
+   ],
+   "answer": 0,
+   "why": "N2 + O2 <=> 2 NO, and heat shifts the balance toward NO."
+  },
+  {
+   "id": "p4",
+   "section": "balance",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Making NO from N2 and O2 takes in heat. What does raising the temperature do?",
+   "options": [
+    "Shifts the balance toward more NO",
+    "Shifts the balance toward less NO",
+    "Nothing",
+    "Destroys the nitrogen"
+   ],
+   "answer": 0,
+   "why": "Adding heat favors the direction that takes heat in."
+  },
+  {
+   "id": "p11",
+   "section": "balance",
+   "modes": [
+    "genchem2"
+   ],
+   "prompt": "For a reaction with a positive dG at some temperature, K at that temperature is:",
+   "options": [
+    "Less than 1",
+    "Greater than 1",
+    "Exactly 1",
+    "Negative"
+   ],
+   "answer": 0,
+   "why": "K = exp(-dG/(RT)). A positive dG gives a negative exponent, so K is between 0 and 1."
+  },
+  {
+   "id": "p12",
+   "section": "balance",
+   "modes": [
+    "genchem2"
+   ],
+   "prompt": "For an endothermic reaction, raising the temperature makes K:",
+   "options": [
+    "Larger",
+    "Smaller",
+    "Unchanged",
+    "Zero"
+   ],
+   "answer": 0,
+   "why": "Heat acts like a reactant, so more heat favors products."
+  },
+  {
+   "id": "p5",
+   "section": "freeze",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Why is NO still there after a lightning flash has cooled?",
+   "options": [
+    "The air cooled too quickly for the NO to break back down",
+    "NO cannot break down at any temperature",
+    "Lightning removes all the oxygen",
+    "The NO has turned into ice"
+   ],
+   "answer": 0,
+   "why": "Cool reactions are slow. The NO is left behind, frozen in."
+  },
+  {
+   "id": "p16",
+   "section": "freeze",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Compared with cool air, very hot air reaches its NO balance:",
+   "options": [
+    "Much faster",
+    "Much more slowly",
+    "In the same time",
+    "Never"
+   ],
+   "answer": 0,
+   "why": "Reaction rates rise steeply with temperature. Above about 3,000 K the balance is reached in thousandths of a second."
+  },
+  {
+   "id": "p13",
+   "section": "per_flash",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "The NO made by one flash is given as {no_per_flash}. Why does the value carry a plus-or-minus range?",
+   "options": [
+    "Flashes differ, and the NO is hard to measure",
+    "Chemists do not agree on the formula of NO",
+    "The number of molecules in a mole changes",
+    "It is a rounding rule for all numbers"
+   ],
+   "answer": 0,
+   "why": "Flashes differ in length and energy, and the gas spreads and reacts before it can be measured."
+  },
+  {
+   "id": "p9",
+   "section": "per_flash",
+   "modes": [
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "What is the mass of 2.00 mol of NO? Its molar mass is {molar_mass_NO}.",
+   "options": [
+    "60.0 g",
+    "30.0 g",
+    "15.0 g",
+    "28.0 g"
+   ],
+   "answer": 0,
+   "why": "2.00 mol x 30.006 g/mol = 60.0 g."
+  },
+  {
+   "id": "p10",
+   "section": "per_flash",
+   "modes": [
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "What volume does 1.00 mol of an ideal gas fill at 1 atm and 298.15 K?",
+   "options": [
+    "24.5 L",
+    "22.4 L",
+    "1.00 L",
+    "298 L"
+   ],
+   "answer": 0,
+   "why": "V = nRT/P = (1.00 mol)(8.314 J/(mol K))(298.15 K)/(101,325 Pa) = 0.0245 m^3 = 24.5 L. The familiar 22.4 L is for 273.15 K."
+  },
+  {
+   "id": "p6",
+   "section": "acid",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "A lower pH means a solution is:",
+   "options": [
+    "More acidic",
+    "More basic",
+    "Neutral",
+    "Hotter"
+   ],
+   "answer": 0,
+   "why": "pH falls as the amount of H+ rises."
+  },
+  {
+   "id": "p8",
+   "section": "acid",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Which formula is the nitrate ion?",
+   "options": [
+    "NO3-",
+    "NO",
+    "N2",
+    "NH4+"
+   ],
+   "answer": 0,
+   "why": "Nitrate has one nitrogen atom and three oxygen atoms and carries one negative charge."
+  },
+  {
+   "id": "p14",
+   "section": "rain",
+   "modes": [
+    "nonmajors",
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "Which two measurements together tell you how much nitrate rain delivered to the ground?",
+   "options": [
+    "The concentration of nitrate in the rain and how much rain fell",
+    "The temperature of the rain and the wind speed",
+    "The pH of the rain and the time of day",
+    "The number of flashes and the height of the cloud"
+   ],
+   "answer": 0,
+   "why": "Nitrate deposited = concentration x rainfall."
+  },
+  {
+   "id": "p15",
+   "section": "rain",
+   "modes": [
+    "intro",
+    "genchem1",
+    "genchem2"
+   ],
+   "prompt": "A week's rain holds 2.0 mg/L of nitrate, and 10 mm of rain fell. How much nitrate landed on each square meter?",
+   "options": [
+    "20 mg",
+    "2.0 mg",
+    "0.20 mg",
+    "200 mg"
+   ],
+   "answer": 0,
+   "why": "10 mm of rain is 10 L on each square meter, and 2.0 mg/L x 10 L = 20 mg."
+  }
+ ],
+ "sources": {
+  "heading": "Sources",
+  "how": "List, once each and in the order first used, the 'source' of every value the page shows in any mode: every token's entry in data/constants.json, the sourced nodes and the peak temperature of data/cooling.json, the model data behind data/reference.json, and the steps of data/fate.json. Then list the entries under 'more'. Mark each to-verify source with the review mark when review marks are on.",
+  "notes": [
+   "This page has no fiction in it. The pictures and explorers are drawn for the page and are not to scale.",
+   "The amounts of NO come from a model of hot air with five kinds of particle and three reactions, at a constant pressure of 1 atm, with air simplified to {air_model_N2} nitrogen and {air_model_O2} oxygen. It treats the channel as one well-mixed parcel and leaves out charged particles and mixing with cold air.",
+   "The slider ranges in the explorers for Stages 5 and 6 are for exploring. They are not measurements."
+  ],
+  "more": [
+   {
+    "claim": "The textbook sections named in the stage map (mode nonmajors)",
+    "source": "Chemistry for Changing Times (Hill and McCreary), LibreTexts, Chapter 13: Air, https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/13%3A_Air",
+    "status": "to-verify"
+   },
+   {
+    "claim": "N2 and O2 react only at the high temperatures of lightning and of combustion in engines and power plants",
+    "source": "LibreTexts, Supplemental Modules (Environmental Chemistry), Nitrogen Cycle, https://chem.libretexts.org/Bookshelves/Environmental_Chemistry/Supplemental_Modules_(Environmental_Chemistry)/Biochemical_Cycles/Nitrogen_Cycle",
+    "status": "sourced"
+   },
+   {
+    "claim": "The National Trends Network: weekly rain samples; where the data are",
+    "source": "National Atmospheric Deposition Program, National Trends Network, https://nadp.slh.wisc.edu/networks/national-trends-network/",
+    "status": "sourced"
+   },
+   {
+    "claim": "Lightning is counted by ground radio networks and by a satellite sensor",
+    "source": "Allen et al., J. Geophys. Res. Atmos. 126, e2020JD034174 (2021)",
+    "status": "sourced"
+   },
+   {
+    "claim": "Sea breezes from Florida's two coasts meet over the peninsula and set off afternoon thunderstorms",
+    "source": "Standard description of Florida summer storms. No source has been read for it yet; the owner or the co-author supplies one.",
+    "status": "to-verify"
+   },
+   {
+    "claim": "Charge separates into regions inside a thundercloud before a flash",
+    "source": "Standard description. No source has been read for it yet; the owner or the co-author supplies one.",
+    "status": "to-verify"
+   },
+   {
+    "claim": "Sulfuric acid from sulfur in fuels also acidifies rain; too much nitrate can feed algal blooms; cars, power plants and soils also release nitrogen oxides",
+    "source": "Standard environmental chemistry, covered in the textbook's acid rain section. No source has been read for these sentences yet; the co-author confirms them.",
+    "status": "to-verify"
+   }
+  ]
+ },
+ "questions_for_the_reviewer": {
+  "_about": "Printed in print.html with space to write under each. The first group goes with stages 5 and 6 at the front of the printout.",
+  "co_author": [
+   "Sections 5 and 6 of the pre-game page are yours. Is the reading right for a first course, and what would you add or cut?",
+   "The pH explorer treats rain as carbonic acid plus nitric acid and nothing else. Real rain also holds sulfate, ammonium and sea salt. Is the simple picture acceptable here?",
+   "Is pH 5.6 the right value for clean rain at this level?",
+   "Wet deposition is introduced as concentration times rainfall, in mg per square meter and kg per hectare. Are those the units you would use?",
+   "Algal blooms get one sentence. Should the page say more about nutrient loading, or less?"
+  ],
+  "owner": [
+   "Textbook map for mode nonmajors: are 13.1, 13.2, 13.4 and 13.6 the sections your course copy uses for these six stages?",
+   "Which textbook and sections should the other three modes name? Left blank, those pages show no textbook entries.",
+   "The cover has no memo from a fictional person, because the tool has no story. Do you want one added?"
+  ]
+ }
+}
