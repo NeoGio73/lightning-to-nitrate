@@ -440,7 +440,7 @@ function sourcesList() {
 	add(kinetics._about.source);
 	fate.steps.forEach(s => add(s.timescale.source));
 	Object.values(fate.nox_lifetime).forEach(v => add(v.source));
-	return out;
+	return out.filter(s => !/^Exact/.test(s)).concat(out.filter(s => /^Exact/.test(s)));   // definitions last
 }
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<>"]+[^\s<>".,;:)]/g, u => `<a href="${u}">${u}</a>`);
 function drawAbout() {
@@ -449,7 +449,7 @@ function drawAbout() {
 <p>${text(w.intro, {}, false)}</p>
 <p><a href="${prelabHref(mode)}" id="about-prelab">${esc(w.prelab)}</a></p>
 <h3>${esc(w.model_heading)}</h3>
-<ul>${w.model_limits.map(l => `<li>${text(l, {}, false)}</li>`).join('')}<li>${esc(reference.about.air.note)}</li><li>${esc(reference.ions.note)}.</li></ul>
+<ul>${w.model_limits.map(l => `<li>${text(l, {}, false)}</li>`).join('')}<li>${esc(reference.about.air.note)}</li></ul>
 <h3>${esc(w.reactions_heading)}</h3>
 <ul class="eqs">${kinetics.reactions.map(r => `<li>${typeset(r.equation)}</li>`).join('')}</ul>
 <h3>${esc(w.privacy_heading)}</h3><p>${esc(w.privacy)}</p>

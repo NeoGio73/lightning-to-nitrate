@@ -9,7 +9,7 @@ import stagesFile from '../data/stages.json';
 import thermoFile from '../data/thermo.json';
 import kineticsFile from '../data/kinetics.json';
 import toolFile from '../data/tool.json';
-import { _about as referenceAbout, ions_left_out as referenceIons } from '../data/reference.json';
+import { _about as referenceAbout } from '../data/reference.json';
 import rainSummary from 'rain-summary';
 import trajectorySummary from 'trajectory-summary';
 
@@ -22,7 +22,7 @@ export const summaryStage = stagesFile.summary;
 export const thermo = thermoFile;
 export const kinetics = kineticsFile;
 export const tool = toolFile;
-export const reference = { about: referenceAbout, ions: referenceIons };
+export const reference = { about: referenceAbout };
 export const rain = config.features.rain_data ? rainSummary : null;
 export const trajectories = config.features.trajectories ? trajectorySummary : null;
 // Data a task or sentence may need, and whether it is loaded

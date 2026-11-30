@@ -202,7 +202,7 @@
    "The pressure stays at 1 atm.",
    "The air is one well-mixed parcel. It does not mix with the cold air around the channel.",
    "Three reactions only.",
-   "Air is simplified to {air_model_N2} nitrogen and {air_model_O2} oxygen.",
+   "Air is simplified to nitrogen ({air_model_N2}) and oxygen ({air_model_O2}).",
    "Charged particles are left out."
   ],
   "reactions_heading": "The three reactions",
