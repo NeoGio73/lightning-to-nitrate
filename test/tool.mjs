@@ -15,6 +15,7 @@
 //     that needs them; stages 5 and 6 carry the Provisional badge; without real trajectories, stage 5 labels
 //     its drift as an illustration and stages 5 and 6 say plainly that the paths are not loaded
 //   - the completion code appears only when the mode is finished, and matches certCode for the same inputs
+//   - sound is off by default and opens no audio until switched on; then thunder follows each flash
 //   - the page fetches nothing after it loads, stores only settings and progress, and logs no console error
 //   - the tool and the pre-game page link to each other, carrying the mode, and without WebGL the tool says so
 //     plainly and links to the pre-game page
@@ -373,6 +374,36 @@ for (const mode of [MODES[0], MODES[MODES.length - 1]]) await run(`phone, ${mode
 		await page.click(`button[data-mode="${MODE}"]`);
 		ok(await page.$eval('#tier-pick', e => e.value) === t, `?tier=${t}: the top bar shows another tier`);
 		ok((await page.$eval('#pane-stage h2', e => e.textContent)).includes(stagesFile.stages[2].title), '?stage=3 did not open stage 3');
+	}
+	// sound: off by default, no audio opened until the switch is pressed, thunder after each flash once it is on,
+	// none once it is off again, and off again on the next visit
+	{
+		const sctx = await browser.newContext({ viewport: { width: 1024, height: 700 }, reducedMotion: 'reduce' });
+		await sctx.addInitScript(() => {
+			window.__audioOpened = 0;
+			const AC = window.AudioContext;
+			if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__audioOpened++; } };
+		});
+		const sp = await sctx.newPage();
+		await sp.goto(BASE + `?mode=${MODE}&tier=low&stage=1`, { waitUntil: 'load' });
+		await sp.click(`button[data-mode="${MODE}"]`);
+		await sp.waitForFunction(() => !document.getElementById('flash-cg').disabled);
+		ok(await sp.getAttribute('#sound', 'aria-pressed') === 'false', 'sound should be off by default');
+		const flash = async id => { await sp.waitForTimeout(1150); await sp.focus(id); await sp.keyboard.press('Enter'); };
+		await flash('#flash-cg');
+		ok(await sp.evaluate(() => window.__audioOpened) === 0 && await sp.evaluate(() => window.__thunder.length) === 0, 'with sound off, a flash should open no audio and make no thunder');
+		await sp.focus('#sound'); await sp.keyboard.press('Enter');
+		ok(await sp.getAttribute('#sound', 'aria-pressed') === 'true' && await sp.evaluate(() => window.__audioOpened) === 1, 'the Sound switch should turn sound on');
+		await flash('#flash-cg'); await flash('#flash-ic');
+		const th = await sp.evaluate(() => window.__thunder.map(t => t.ic));
+		ok(th.join() === 'false,true', 'thunder should follow each flash once sound is on: ' + th.join());
+		await sp.focus('#sound'); await sp.keyboard.press('Enter');
+		await flash('#flash-cg');
+		ok(await sp.evaluate(() => window.__thunder.length) === 2, 'no thunder once sound is off again');
+		await sp.reload({ waitUntil: 'load' });
+		await sp.click(`button[data-mode="${MODE}"]`);
+		ok(await sp.getAttribute('#sound', 'aria-pressed') === 'false', 'sound should be off again on the next visit');
+		await sctx.close();
 	}
 	// review marks: with ?review=1 a value still to verify carries a dagger and its source; without it, nothing
 	for (const review of [true, false]) {

@@ -13,6 +13,7 @@ import { renderTask } from './tasks.js';
 import { text, plainText, setReview } from './text.js';
 import { esc, quantity, peakRange, typeset } from './format.js';
 import { certCode } from './code.js';
+import { createSound } from './sound.js';
 import { buildStorm } from './scenes/storm.js';
 import { crossesLightning } from './trajmap.js';
 
@@ -66,6 +67,7 @@ app.innerHTML = `
 	<span class="modename" id="mode-name"></span>
 	<label class="pick">Stage <select id="stage-pick"></select></label>
 	<label class="pick">Graphics <select id="tier-pick">${TIER_NAMES.map(t => `<option value="${t}">${TIERS[t].label}</option>`).join('')}</select></label>
+	<button type="button" id="sound" class="toggle" aria-pressed="false">Sound: off</button>
 	<button type="button" id="reduce" class="toggle" aria-pressed="false">Reduce flashes</button>
 	<button type="button" id="about-open">About</button>
 </header>
@@ -158,7 +160,7 @@ function ctx() {
 	return {
 		tool, constants, cooling, fate, config, mode, model, gate, reducedMotion, settings: engine.settings, rainData: rain, trajectories,
 		reduceFlashes: () => reduceFlashes, announce, freezeOut, prefetch,
-		flashed() {}, cooled() {}, rained() {}
+		flashed(ic) { sound.thunder(ic); }, cooled() {}, rained() {}
 	};
 }
 
@@ -166,6 +168,8 @@ function ctx() {
 function syncTopBar() {
 	$('mode-name').textContent = mode ? config.modes[mode].label : '';
 	$('tier-pick').value = engine.tier;
+	$('sound').setAttribute('aria-pressed', String(sound.on));
+	$('sound').textContent = 'Sound: ' + (sound.on ? 'on' : 'off');
 	$('reduce').setAttribute('aria-pressed', String(reduceFlashes));
 	$('reduce').textContent = 'Reduce flashes: ' + (reduceFlashes ? 'on' : 'off');
 	const pick = $('stage-pick');
@@ -177,6 +181,15 @@ $('tier-pick').addEventListener('change', e => {
 	store.prefs.tier = e.target.value; saveStore();
 	engine.setTier(e.target.value);
 	if (current) showStage(current.stage.id, true);
+});
+// Sound: off at every visit until the student turns it on (not remembered, so it is always off by default)
+const sound = createSound(tool.sound);
+window.__thunder = sound.log;               // thunder started, read by the tests; nothing is stored or sent
+$('sound').addEventListener('click', () => {
+	if (!sound.available) { announce(tool.sound.unavailable); return; }
+	sound.setOn(!sound.on);
+	syncTopBar();
+	announce(sound.on ? tool.sound.on_said : tool.sound.off_said);
 });
 $('reduce').addEventListener('click', () => {
 	reduceFlashes = !reduceFlashes;

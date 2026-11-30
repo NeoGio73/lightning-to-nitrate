@@ -350,7 +350,7 @@ Generated from the data files. The same text, with every value and its source, i
 - *Tries and points:* Nothing locks you out. A wrong answer gives a hint and another try. After three tries the tool shows the explanation, and you go on.
 - *Tries and points:* A wrong answer never costs points. *(needs completion_code)*
 - *Tries and points:* Finish all six stages and the summary and you get a **completion code**, worth 6666 points of extra credit. You type your username at the end, and you enter the code where your instructor tells you to. *(needs completion_code)*
-- *Controls:* Tab, Shift + Tab: Move between buttons, sliders, tabs and answers; Enter or Space: Press a button or pick an answer; Left and right arrows: Move a slider one step (Page Up and Page Down take bigger steps); switch between the panel's tabs: Stage, Task, Plot, and Numbers in the three calculating courses; Esc: Close the About box, or the note that shows where a value comes from; Mouse or finger: Drag in the 3D view to look around; drag a slider; tap a button; tap a value to see where it comes from; Top bar: Stage picker, Graphics, Reduce flashes, About
+- *Controls:* Tab, Shift + Tab: Move between buttons, sliders, tabs and answers; Enter or Space: Press a button or pick an answer; Left and right arrows: Move a slider one step (Page Up and Page Down take bigger steps); switch between the panel's tabs: Stage, Task, Plot, and Numbers in the three calculating courses; Esc: Close the About box, or the note that shows where a value comes from; Mouse or finger: Drag in the 3D view to look around; drag a slider; tap a button; tap a value to see where it comes from; Top bar: Stage picker, Graphics, Sound, Reduce flashes, About
 - *What you need:* A current version of Chrome, Edge, Firefox or Safari, on a computer, a Chromebook, a tablet or a phone.
 - *What you need:* The tool checks your device's graphics on its start screen and picks a setting. You can change it there.
 - *What you need:* About 25 minutes. The tool remembers which stages you have finished, in this browser only, so you can stop and come back on the same device.
@@ -556,6 +556,10 @@ A name in square brackets is filled in by the tool while it runs.
 - `code.not_registered`: This tool's codes are not yet registered with your instructor. Keep your code, and check with your instructor before you count on the points.
 - `code.not_yet`: Finish all six stages and the summary to get your completion code.
 - `summary_note`: Stages finished: [done] of [all].
+- `sound.label`: Sound
+- `sound.unavailable`: This browser cannot play sound. Nothing in the tool depends on hearing it.
+- `sound.on_said`: Sound is on. Thunder follows each flash.
+- `sound.off_said`: Sound is off.
 - `numbers.title`: Values for this task
 - `numbers.intro`: Each value the current task needs, with its unit. Press a value to see where it comes from.
 - `numbers.none`: This task needs no values beyond the ones in its question.

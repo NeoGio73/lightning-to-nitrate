@@ -249,6 +249,16 @@
   "not_yet": "Finish all six stages and the summary to get your completion code."
  },
  "summary_note": "Stages finished: [[done]] of [[all]].",
+ "sound": {
+  "label": "Sound",
+  "unavailable": "This browser cannot play sound. Nothing in the tool depends on hearing it.",
+  "on_said": "Sound is on. Thunder follows each flash.",
+  "off_said": "Sound is off.",
+  "volume": 0.5,
+  "seconds": 4,
+  "delay_cg": 1.4,
+  "delay_ic": 2.4
+ },
  "numbers": {
   "title": "Values for this task",
   "intro": "Each value the current task needs, with its unit. Press a value to see where it comes from.",

@@ -73,7 +73,7 @@ function storm(ctx) {
 			thermo.classList.add('hot');
 			thermoText.innerHTML = text(w.thermometer_after);
 			ctx.announce(plainText(r === 'glow' ? w.glow_said : isIC ? w.ic_said : w.flash_said));
-			ctx.flashed();
+			ctx.flashed(isIC);
 		}
 	};
 	cg.addEventListener('click', () => fire(false));

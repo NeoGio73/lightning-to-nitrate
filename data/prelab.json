@@ -1020,7 +1020,7 @@
    {
     "id": "controls",
     "title": "Controls",
-    "note_for_build": "Corrected during the build to match the tool as built (level P1). Sound comes with level P3; add it back to the top bar row then. It is not science text.",
+    "note_for_build": "Corrected during the build to match the tool as built (levels P1 to P3). It is not science text.",
     "rows": [
      [
       "Tab, Shift + Tab",
@@ -1044,7 +1044,7 @@
      ],
      [
       "Top bar",
-      "Stage picker, Graphics, Reduce flashes, About"
+      "Stage picker, Graphics, Sound, Reduce flashes, About"
      ]
     ]
    },
