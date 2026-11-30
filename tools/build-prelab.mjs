@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createModel } from '../src/model.js';
+import { esc, plain, quantity, typeset, percent, peakRange, duration } from '../src/format.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
@@ -22,32 +23,7 @@ const MODES = Object.keys(config.modes);
 const PREVIEW = process.argv.includes('--preview');
 const TOOL_HREF = '../';
 
-// ---------- numbers and units ----------
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const minus = s => String(s).replace('-', '−');
-const plain = (v, max = 6) => Number(v).toLocaleString('en-US', { maximumFractionDigits: max });
-
-function number(v, u) {                       // a value, with its uncertainty if it has one
-	const a = Math.abs(v);
-	if (v !== 0 && (a >= 1e8 || a < 1e-3)) {
-		const e = Math.floor(Math.log10(a)), m = Number((v / 10 ** e).toPrecision(4));
-		const ten = '10<sup>' + minus(e) + '</sup>';
-		return u == null ? m + ' × ' + ten : '(' + m + ' ± ' + Number((u / 10 ** e).toPrecision(3)) + ') × ' + ten;
-	}
-	return u == null ? plain(v) : plain(v) + ' ± ' + plain(u);
-}
-
-function unit(u) {
-	return esc(u).replace('1/mol', 'mol<sup>−1</sup>').replace('(mol K)', '(mol·K)').replace(/\^(-?\d+)/g, (_, n) => '<sup>' + minus(n) + '</sup>');
-}
-
-function quantity(c) {                        // value and unit of one entry of constants.json
-	const n = number(c.value, c.uncertainty), u = c.unit || '';
-	if (u === 'pH') return 'pH ' + n;
-	if (u === '%') return n + '%';
-	if (u.startsWith('% ')) return n + unit(u);
-	return u ? n + ' ' + unit(u) : n;
-}
+// Numbers and units are printed by src/format.js, which the tool shares, so that both print values alike.
 
 // ---------- text ----------
 const used = [];                              // constants used on the page, in order of first use
@@ -56,30 +32,12 @@ function token(name) {
 	if (name === 'prelab_minutes' || name === 'run_minutes') return String(config[name]);
 	if (name === 'max_flashes') return String(config.flash_safety.max_flashes_per_second);
 	if (name === 'points') return MODES.map(m => `<span class="only m-${m}">${config.modes[m].extra_credit_points}</span>`).join('');
-	if (name === 'peak_temperature') {
-		const p = cooling.peak_temperature;
-		return plain(p.low.value) + ' ' + p.low.unit + ' to ' + plain(p.high.value) + ' ' + p.high.unit;
-	}
+	if (name === 'peak_temperature') return peakRange(cooling.peak_temperature);
 	const c = constants[name];
 	if (!c) throw new Error('unknown token {' + name + '}');
 	if (!used.includes(name)) used.push(name);
 	const waits = c.status === 'to-verify' || c.status === 'draft';
 	return `<span class="v"${waits ? ' data-s="' + c.status + '"' : ''}>${quantity(c)}</span>`;
-}
-
-function typeset(s) {                         // plain typing to proper symbols; see _about.marks in prelab.json
-	return esc(s)
-		.replace(/&lt;=&gt;/g, '⇌').replace(/-&gt;/g, '→')
-		.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-		.replace(/\bP_(NO|N2|O2)\b/g, '<i>P</i><sub>$1</sub>')
-		.replace(/\bNO3-/g, 'NO<sub>3</sub><sup>−</sup>').replace(/\bNH4\+/g, 'NH<sub>4</sub><sup>+</sup>').replace(/\bH\+/g, 'H<sup>+</sup>')
-		.replace(/\bHNO3\b/g, 'HNO<sub>3</sub>').replace(/\bNO2\b/g, 'NO<sub>2</sub>').replace(/\bNOx\b/g, 'NO<sub><i>x</i></sub>')
-		.replace(/\bN2\b/g, 'N<sub>2</sub>').replace(/\bO2\b/g, 'O<sub>2</sub>').replace(/\bO3\b/g, 'O<sub>3</sub>')
-		.replace(/\^(-?\d+)/g, (_, n) => '<sup>' + minus(n) + '</sup>')
-		.replace(/\bd([GHS])\b/g, 'Δ<i>$1</i>')
-		.replace(/\(mol K\)/g, '(mol·K)')
-		.replace(/(^|[\s(=])-(?=[\dA-Za-zΔ(])/g, '$1−').replace(/ - /g, ' − ')
-		.replace(/ x /g, ' × ');
 }
 
 function text(s, extra = {}) {                // tokens resolved, the rest typeset
@@ -94,13 +52,6 @@ const only = modes => (modes && modes.length < MODES.length ? ' only ' + modes.m
 const cls = (base, modes) => { const c = (base + only(modes)).trim(); return c ? ` class="${c}"` : ''; };
 
 // ---------- tables filled from data ----------
-const fixed = (v, d) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const percent = v => (v < 0.001 ? (v === 0 ? '0%' : 'less than 0.001%') : fixed(v, v < 0.1 ? 3 : v < 10 ? 2 : 1) + '%');
-function duration(s) {
-	if (s < 1) return Number((s * 1000).toPrecision(2)) + ' ms';
-	if (s < 120) return Number(s.toPrecision(2)) + ' s';
-	return Number((s / 3600).toPrecision(2)) + ' h';
-}
 function tableRows(t) {
 	if (t.from === 'reference.equilibrium') {
 		return t.rows_at_K.map(T => {
