@@ -2,10 +2,13 @@
 //
 //   node tools/build.mjs && node test/tool.mjs        (SHOTS=<folder> also saves screenshots)
 //
-// What it checks, for the nonmajors mode (level P1 of HANDOFF.md):
+// What it checks, in each of the four modes (levels P1 and P2 of HANDOFF.md):
 //   - the start screen measures the graphics and settles on a tier; each tier can be chosen by hand and by ?tier=
 //   - all six stages and the summary can be finished with the keyboard alone, on a desktop and on a phone
 //   - a wrong answer never traps the student: three wrong tries show the explanation and let the student go on
+//   - number tasks take typed answers in ordinary and scientific notation; a wrong one three times shows the
+//     worked answer; the Numbers tab lists every value the current task needs, with its unit
+//   - stage 4 shows two routes in the General Chemistry modes; stage 3 in genchem2 states the matching temperature
 //   - every number shown in the panel and under the view has a unit
 //   - the storm view says "not to scale" and the channel view has a scale bar
 //   - stage 6 says plainly that the site data are not loaded while data/rain holds no data, and skips the task
@@ -30,7 +33,8 @@ const { chromium } = require('playwright');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
 const config = load('config.json'), stagesFile = load('stages.json'), tool = load('tool.json'), constants = load('constants.json').constants;
-const MODE = 'nonmajors';
+const MODES = Object.keys(config.modes);
+const MODE = 'nonmajors';                       // the mode of the checks that need only one
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
@@ -43,14 +47,22 @@ try { browser = await chromium.launch(); } catch (e) {
 	browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
 }
 const { server, url: BASE } = await startServer(0);
-const STAGES = [...stagesFile.stages.map(s => ({ ...s, list: s.tasks[MODE] })), { id: 'summary', number: 7, title: stagesFile.summary.title, list: [stagesFile.summary.task] }];
+const stagesFor = mode => [...stagesFile.stages.map(s => ({ ...s, list: s.tasks[mode] })), { id: 'summary', number: 7, title: stagesFile.summary.title, list: [stagesFile.summary.task] }];
 const rainLoaded = config.features.rain_data, pathsLoaded = config.features.trajectories;
 const needsMet = t => [].concat(t.needs || []).every(n => ({ rain_data: rainLoaded, trajectories: pathsLoaded })[n]);
 
 // Units the tool may print after a number; anything else after a number is a failure
-const UNITS = ['K', '%', 'mol', 'kg', 'g', 'nm', 'h', 'ms', 's', 'Tg', 'kJ/mol', 'J', 'flashes/s', 'by', 'of', 'molecules', 'lightning', 'm', 'mg', 'atm', 'pH', 'cm', 'times', 'K,', 'K.', 'h.', 'h,', 'ms.', 's.', 's,', 'mol.', 'kg.', 'kg,', 'nm.', 'nm,', '%.', '%,', '%)', 'K:', 'K)', 'mol)', 'flashes/s)', 'events', 'per', 'particles'];
+const UNITS = ['(no', 'g/mol', 'J/(mol·K)', 'K', '%', 'mol', 'kg', 'g', 'nm', 'h', 'ms', 's', 'Tg', 'kJ/mol', 'J', 'flashes/s', 'by', 'of', 'molecules', 'lightning', 'm', 'mg', 'atm', 'pH', 'cm', 'times', 'K,', 'K.', 'h.', 'h,', 'ms.', 's.', 's,', 'mol.', 'kg.', 'kg,', 'nm.', 'nm,', '%.', '%,', '%)', 'K:', 'K)', 'mol)', 'flashes/s)', 'events', 'per', 'particles'];
 
-async function run(name, opt) {
+// a typed answer in one of several forms: plain, e-notation, "x 10^", or with its unit
+function typed(v, unit, k) {
+	const [mant, exp] = v.toExponential().split('e');
+	return [String(v), v.toExponential(), `${mant} x 10^${Number(exp)}`, unit ? `${v} ${unit}` : String(v)][k % 4];
+}
+
+async function run(name, opt, MODE) {
+	const STAGES = stagesFor(MODE);
+	let wrongNumberDone = false, typedCount = 0;
 	const ctx = await browser.newContext({ deviceScaleFactor: 1, ...opt });
 	const page = await ctx.newPage();
 	const errors = [], fetched = [];
@@ -68,9 +80,9 @@ async function run(name, opt) {
 	const status = await page.$eval('#gfx-status', e => e.textContent);
 	ok(/Graphics: (High|Medium|Low)\./.test(status) && !/by hand/.test(status), tag('the graphics check did not settle on a tier: ' + status));
 	ok(await page.$$eval('.tiers button[aria-pressed="true"]', b => b.length) === 1, tag('one tier button should be pressed after the check'));
-	const prelabLink = await page.$eval(`.mode a[href*="prelab"]`, a => a.getAttribute('href'));
+	const prelabLink = await page.$eval(`button[data-mode="${MODE}"] + a`, a => a.getAttribute('href'));
 	ok(prelabLink === 'prelab/?mode=' + MODE, tag('the start screen does not link to the pre-game page with the mode: ' + prelabLink));
-	ok(await page.$$eval('button[data-mode]:disabled', b => b.length) === 3, tag('the three modes not built yet should be shown as not ready'));
+	ok(await page.$$eval('button[data-mode]:disabled', b => b.length) === 0, tag('every mode should be ready to start'));
 	for (const t of ['High', 'Medium', 'Low']) {               // choose each tier by hand, with the keyboard
 		await page.focus(`.tiers button[data-tier="${t.toLowerCase()}"]`);
 		await page.keyboard.press('Enter');
@@ -135,6 +147,25 @@ async function run(name, opt) {
 			const r = await page.$eval('#cool-result', e => e.textContent);
 			const frozen = constants.frozen_x_NO.value;
 			ok(r.includes(frozen.toFixed(2) + '%'), tag(`stage 3: the NO left should read ${frozen}%: ${r}`));
+			const sameT = await page.$('#cool-same-T');
+			ok(Boolean(sameT) === tool.cooldown.same_T.modes.includes(MODE), tag('stage 3: the matching equilibrium temperature is shown in the wrong modes'));
+			if (sameT) {
+				const T = Number((await sameT.textContent()).match(/about ([\d,]+) K/)[1].replace(/,/g, ''));
+				const published = constants.freeze_out_T_published;
+				ok(Math.abs(T - published.value) <= published.uncertainty, tag(`stage 3: the matching temperature ${T} K is far from the published freeze-out temperature`));
+			}
+		}
+		if (st.id === 'per_flash') {
+			const two = tool.per_flash.routes.modes.includes(MODE);
+			ok((await page.$('#route-energy') !== null) === two && (await page.$('#flash-card') !== null) === !two, tag('stage 4: one card or two routes shown in the wrong modes'));
+			if (two) {                               // the energy slider at its low end gives the low energy-route value
+				ok(await tabTo(focused, '#flash-energy'), tag('stage 4: could not reach the energy slider'));
+				await page.keyboard.press('Home');
+				const e = await page.$eval('#route-energy-out', el => el.textContent);
+				ok(e.includes(constants.energy_route_low.value + ' mol'), tag('stage 4: the energy route at the lowest energy should give ' + constants.energy_route_low.value + ' mol: ' + e));
+				await page.waitForFunction(() => /makes [\d.,]+ mol/.test(document.getElementById('route-air-out').textContent), null, { timeout: 30000 }).catch(() => {});
+				ok(await page.$$eval('svg.band [data-mark]', els => els.length) === 2, tag('stage 4: both routes should be marked on the band'));
+			}
 		}
 		if (st.id === 'fate') {
 			ok(await tabTo(focused, '#clock-go'), tag('stage 5: could not reach the clock'));
@@ -170,7 +201,7 @@ async function run(name, opt) {
 			const box = `.task[data-task="${task.id}"]`;
 			ok(await page.$(box) !== null, tag(`${task.id}: not shown`));
 			if (task.type === 'choice') {
-				const wrongFirst = task.id === 's1_air' || task.id === 's4_share';
+				const wrongFirst = ['s1_air', 's4_share', 's1_balance', 's1_bond_g1', 's1_bond_g2'].includes(task.id);
 				if (wrongFirst) {                         // three wrong tries: the answer is shown and the student goes on
 					const wrong = task.options.filter((_, i) => i !== task.answer).slice(0, 3);
 					for (const w of wrong) {
@@ -199,6 +230,34 @@ async function run(name, opt) {
 				await page.waitForTimeout(1300);
 				const fb = await page.$eval(box + ' .feedback', e => e.textContent);
 				ok(fb.startsWith('Right.'), tag(`${task.id}: holding the slider near the target did not finish the task: ${fb}`));
+			} else if (task.type === 'number') {
+				// the Numbers tab lists the values this task needs
+				const keys = [...new Set([...(task.from || []), ...[...task.prompt.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map(x => x[1])])];
+				const listed = await page.$$eval(`#pane-numbers [data-task="${task.id}"] dd`, els => els.map(e => e.textContent.trim()));
+				ok(listed.length === keys.length && listed.every(t => /\d.*\S\s*\S/.test(t)), tag(`${task.id}: the Numbers tab should list ${keys.length} values with units: ${listed.join(' | ')}`));
+				const input = `#ans-${task.id}`, unit = task.answer.unit;
+				ok(await tabTo((a) => document.activeElement && document.activeElement.matches(a), input), tag(`${task.id}: could not reach the answer field`));
+				await page.keyboard.type('about seven');      // unreadable: a message, no try used
+				await page.keyboard.press('Enter');
+				ok((await page.$eval(box + ' .feedback', e => e.textContent)).includes('does not count as a try'), tag(`${task.id}: an unreadable answer should not count as a try`));
+				if (!wrongNumberDone) {               // three wrong answers: the worked answer is shown
+					wrongNumberDone = true;
+					for (let k = 0; k < 3; k++) {
+						await page.fill(input, '');
+						await page.focus(input);
+						await page.keyboard.type(String(task.answer.value * 3 + 1));
+						await page.keyboard.press('Enter');
+					}
+					const fb = await page.$eval(box + ' .feedback', e => e.textContent);
+					ok(fb.startsWith('Here is the answer.') && fb.includes('Worked answer'), tag(`${task.id}: three wrong answers did not show the worked answer: ${fb}`));
+				} else {
+					await page.fill(input, '');
+					await page.focus(input);
+					await page.keyboard.type(typed(task.answer.value, unit, typedCount++));
+					await page.keyboard.press('Enter');
+					const fb = await page.$eval(box + ' .feedback', e => e.textContent);
+					ok(fb.startsWith('Right.') && fb.includes('Worked answer'), tag(`${task.id}: the right answer "${typed(task.answer.value, unit, typedCount - 1)}" was not accepted: ${fb}`));
+				}
 			} else if (task.type === 'order') {
 				// sort with the move buttons, by keyboard
 				for (let pass = 0; pass < 12; pass++) {
@@ -228,21 +287,28 @@ async function run(name, opt) {
 				let n;
 				while ((n = walker.nextNode())) {
 					const p = n.parentElement;
-					if (!p || p.closest('svg, select, .taskcount, .code, details:not([open]), .mv') || !p.getClientRects().length) continue;
-					const block = p.closest('li, p, dd, dt, button, span.bv, span.bl, output, label, h2, h3');
-					out.push(block ? block.textContent : n.textContent);
+					if (!p || p.closest('svg, select, .taskcount, .code, details:not([open]), .mv, .worked') || !p.getClientRects().length) continue;
+					if (p.closest('[data-unit="none"]')) continue;     // a value that is a pure number, such as K
+					const block = p.closest('li, p, dd, dt, button, span.bv, span.bl, output, label, form, h2, h3');
+					if (!block) { out.push(n.textContent); continue; }
+					const copy = block.cloneNode(true);          // values that are pure numbers (such as K) need no unit
+					copy.querySelectorAll('[data-unit="none"]').forEach(e => e.remove());
+					out.push(copy.textContent);
 				}
 			}
 			const bad = [];
 			for (const t of [...new Set(out)]) {
-				const s = t.replace(/\s+/g, ' ');
-				const re = /(?<![A-Za-z₀-₉\d.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*±\s*[\d,.]+)?(?:\s*×\s*10\S*)?(\s*)(\S*)/g;
+				const s = t.replace(/\s+/g, ' ').replace(/\(([\d.,]+ ± [\d.,]+)\) × 10(\S+)/g, '$1×10$2');
+				if (/^[+−-]?\d+(,\s*[+−-]?\d+)+$/.test(s.trim())) continue;     // coefficients or oxidation numbers
+				const re = /(?<![A-Za-z₀-₉\d.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:e[+-]?\d+)?(?:\s*±\s*[\d,.]+)?(?:\s*×\s*10\S*)?(\s*)(\S*)/g;
 				let m;
 				while ((m = re.exec(s))) {
 					const before = s.slice(Math.max(0, m.index - 8), m.index);
 					if (/(Stage|stage|Task|of|pH|×)\s*$/.test(before)) continue;        // stage and task numbers, counts, pH 5.6
 					if (/^(19|20)\d\d$/.test(m[1])) continue;                           // a year
-					const next = m[3].replace(/^[(]/, '');
+					const next = m[3].replace(/^[(]/, '').replace(/[,.;:)?!]+$/, '');
+					if (m[1] === '0' || /^[A-Z][a-z]?[\d₀-₉]*/.test(next) || next.startsWith('/')) continue;   // zero, a coefficient before a formula, a fraction such as 1/e
+					if (/(exp\(|= )[−-]?$/.test(before) && next === '') continue;                      // a pure number in a calculation
 					if (units.includes(next) || /^(K|%|mol|kg|nm|h|ms|s|Tg|kJ\/mol|flashes\/s|molecules|particles|atm|times)\b/.test(next)) continue;
 					if (/^[,.;:)]?$/.test(next) && m[2] === '' && /%$/.test(m[1])) continue;
 					bad.push(s.slice(Math.max(0, m.index - 20), m.index + 25));
@@ -291,8 +357,9 @@ async function run(name, opt) {
 	await ctx.close();
 }
 
-await run('desktop', { viewport: { width: 1280, height: 800 } });
-await run('phone', { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+const desktop = { viewport: { width: 1280, height: 800 } }, phone = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
+for (const mode of MODES) await run(`desktop, ${mode}`, desktop, mode);
+for (const mode of [MODES[0], MODES[MODES.length - 1]]) await run(`phone, ${mode}`, phone, mode);
 
 // a link with ?tier= sets the tier without measuring; ?stage= opens at a stage
 {
@@ -309,6 +376,7 @@ await run('phone', { viewport: { width: 375, height: 812 }, isMobile: true, hasT
 	// no mode in the link: four mode buttons and a link to the pre-game page for the ready one
 	await page.goto(BASE, { waitUntil: 'load' });
 	ok(await page.$$eval('button[data-mode]', b => b.length) === 4, 'the start screen should show the four modes');
+	ok((await page.$$eval('.mode a[href*="prelab"]', a => a.map(x => x.getAttribute('href')))).join() === MODES.map(m => 'prelab/?mode=' + m).join(), 'each mode should link to its pre-game page');
 	await ctx.close();
 }
 

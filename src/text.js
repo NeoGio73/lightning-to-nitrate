@@ -26,7 +26,7 @@ export function valueHTML(key, interactive = true) {
 	const c = constants[key];
 	if (!c) throw new Error('unknown value {' + key + '}');
 	const waits = c.status === 'to-verify' || c.status === 'draft';
-	const mark = waits ? ` data-s="${c.status}"` : '';
+	const mark = (waits ? ` data-s="${c.status}"` : '') + (c.unit ? '' : ' data-unit="none"');   // a pure number, such as K
 	return (interactive
 		? `<button type="button" class="v" data-key="${key}"${mark}>${quantity(c)}</button>`
 		: `<span class="v"${mark}>${quantity(c)}</span>`) + reviewNote(c);
