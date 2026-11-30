@@ -13,7 +13,8 @@
 //     its drift as an illustration and stages 5 and 6 say plainly that the paths are not loaded
 //   - the completion code appears only when the mode is finished, and matches certCode for the same inputs
 //   - the page fetches nothing after it loads, stores only settings and progress, and logs no console error
-//   - the tool and the pre-game page link to each other, carrying the mode
+//   - the tool and the pre-game page link to each other, carrying the mode, and without WebGL the tool says so
+//     plainly and links to the pre-game page
 //
 // Needs the playwright package.
 
@@ -321,6 +322,20 @@ await run('phone', { viewport: { width: 375, height: 812 }, isMobile: true, hasT
 	await page.goto(href, { waitUntil: 'load' });
 	ok(await page.$(`button[data-mode="${MODE}"]`) !== null && (await page.title()) === config.title, 'the pre-game page\'s link does not open the tool');
 	await ctx.close();
+}
+
+// without WebGL: a plain message and the link to the pre-game page, with the mode
+{
+	let plainBrowser;
+	try { plainBrowser = await chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] }); } catch (e) {
+		plainBrowser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--disable-webgl', '--disable-3d-apis'] });
+	}
+	const page = await plainBrowser.newPage();
+	await page.goto(BASE + '?mode=' + MODE, { waitUntil: 'load' });
+	const t = await page.$eval('body', e => e.innerText);
+	ok(t.includes(tool.start.no_webgl), 'without WebGL the plain message is not shown');
+	ok(await page.$eval('main.nowebgl a', a => a.getAttribute('href')) === 'prelab/?mode=' + MODE, 'without WebGL the message does not link to the pre-game page with the mode');
+	await plainBrowser.close();
 }
 
 await browser.close();

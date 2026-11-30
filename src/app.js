@@ -1,13 +1,12 @@
-// The tool: start screen with the graphics check, top bar, 3D view, instruments, panel (Stage, Task, Plot),
+// The tool, started by src/main.js once WebGL is known to work: start screen with the graphics check, top bar, 3D view, instruments, panel (Stage, Task, Plot),
 // progress strip, About box, "About this value" popovers and the completion code. See HANDOFF.md.
 //
 // URL parameters: ?mode=nonmajors|intro|genchem1|genchem2, ?stage=1..6, ?tier=high|medium|low.
 // This build finishes the nonmajors mode (level P1 of HANDOFF.md, section 11); the other modes come next.
 
-import './style.css';
 import { createModel } from './model.js';
 import { constants, config, cooling, fate, stages, summaryStage, thermo, kinetics, tool, reference, rain, trajectories, hasAll, MODES } from './data.js';
-import { createEngine, hasWebGL, TIERS, TIER_NAMES } from './engine.js';
+import { createEngine, TIERS, TIER_NAMES } from './engine.js';
 import { createFlashGate } from './flash.js';
 import { BUILDERS } from './stages.js';
 import { renderTask } from './tasks.js';
@@ -56,12 +55,6 @@ const doneSet = () => new Set(store.done[mode] || []);
 
 document.title = config.title;
 document.documentElement.lang = 'en';
-
-// ------------------------------------------------------------------ no WebGL: a plain message
-if (!hasWebGL()) {
-	document.body.innerHTML = `<main class="nowebgl"><h1>${esc(config.title)}</h1><p>${esc(tool.start.no_webgl)}</p><p><a href="${prelabHref(mode)}">${esc(tool.start.prelab_link)}</a></p></main>`;
-	throw new Error('WebGL is not available');
-}
 
 // ------------------------------------------------------------------ the page
 const app = $('app');
