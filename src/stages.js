@@ -4,7 +4,7 @@
 
 import { buildStorm } from './scenes/storm.js';
 import { buildParcel } from './scenes/channel.js';
-import { buildFate, STATE_COLORS } from './scenes/fate.js';
+import { buildFate, STATE_COLORS, STATE_SHAPES } from './scenes/fate.js';
 import { buildRain } from './scenes/rain.js';
 import { text, plainText, reviewNote, reviewing } from './text.js';
 import { esc, plain, percent, duration, quantity, number } from './format.js';
@@ -32,7 +32,6 @@ function control(initial) {                   // a value that tasks can watch
 
 const kelvin = T => plain(Math.round(T)) + ' K';
 const hours = h => plain(h, 1) + ' h';
-const swatch = hex => `<span class="sw" style="background:#${hex.toString(16).padStart(6, '0')}" aria-hidden="true"></span>`;
 
 // A slider with its label and value, and Page Up / Page Down for bigger steps
 function slider(id, s, value, unitText) {
@@ -96,6 +95,7 @@ function channel(ctx) {
 	const barsBox = el('div', { class: 'barsbox', id: 'channel-bars' });
 	const scaleNote = el('p', { class: 'scalenote', id: 'scale-note' });
 	ins.append(sl.wrap, readout, barsBox, scaleNote);
+	if (ctx.reducedMotion) ins.appendChild(el('p', { class: 'muted', id: 'still-note' }, text(w.still)));
 
 	const plotBox = el('div', { class: 'plotbox' });
 	const visited = new Map();
@@ -142,6 +142,7 @@ function cooldown(ctx) {
 	const row = el('div', { class: 'row' });
 	row.append(lab, select, run);
 	ins.append(row, now, result);
+	if (ctx.reducedMotion) ins.appendChild(el('p', { class: 'muted', id: 'still-note' }, text(ctx.tool.channel.still)));
 	if (reviewing()) {
 		const tail = ctx.cooling.nodes.filter(n => n.status === 'to-verify' || n.status === 'draft');
 		ins.insertAdjacentHTML('beforeend', `<p class="revline">${esc(w.rate_label)}:${reviewNote(ctx.cooling.scale_choices)}<br>${esc(w.nodes_to_verify)} ${tail.map(n => `${kelvin(n.T.value)} at ${duration(n.t.value)}${reviewNote(n)}`).join('; ')}</p>`);
@@ -351,7 +352,7 @@ function fate(ctx) {
 		clock.innerHTML = `<span>${esc(w.clock_label)}</span> <b>${hours(t)}</b>`;
 		s3d.setState(t, share(), rained);
 		const c = s3d.counts();
-		legendBox.innerHTML = Object.entries(w.species).map(([k, name]) => `<li>${swatch(STATE_COLORS[k])}<span>${text(name, {}, false)}: ${c[k]} of ${Object.values(c).reduce((a, b) => a + b, 0)} molecules</span></li>`).join('');
+		legendBox.innerHTML = Object.entries(w.species).map(([k, name]) => `<li><span class="glyph" style="color:#${STATE_COLORS[k].toString(16).padStart(6, '0')}" aria-hidden="true">${STATE_SHAPES[k]}</span><span>${text(name, {}, false)}: ${c[k]} of ${Object.values(c).reduce((a, b) => a + b, 0)} molecules</span></li>`).join('');
 		if (t > 0) showStep(0);
 		if (c.HNO3 + c.NO3 > 0) showStep(1);
 		if (rained) showStep(2);

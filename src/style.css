@@ -267,3 +267,11 @@ dl.numbers dd { margin: 0; font-family: var(--mono); }
 /* review marks (?review=1) */
 .revsrc { display: inline; padding: 0 4px; font: 12px/1.4 var(--mono); color: var(--bolt-ink); background: #fff3c4; border: 1px dashed #c9a534; white-space: normal; }
 .revline { margin: 6px 0; font-size: 13px; }
+
+/* stage 5's legend: each state's shape, in its color */
+.legend .glyph { font-size: 16px; line-height: 1; }
+
+/* the device asks for reduced motion: nothing slides, fades or scrolls smoothly */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

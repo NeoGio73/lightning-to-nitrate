@@ -419,6 +419,7 @@ A name in square brackets is filled in by the tool while it runs.
 - `channel.plot_said`: The plot holds [n] temperatures you have visited, from [lo] to [hi]. NO is highest at [peak_T] of those, with [peak_x] of the air.
 - `channel.scale`: Scale bar: [L]. The box is [box] across, the space that [n] particles of air take up at [T] and 1 atm. The particles are drawn far larger than life so that you can see them.
 - `channel.described`: A box of air from inside the channel, seen up close. Nitrogen atoms are drawn blue and oxygen atoms red; a molecule is two atoms side by side. The mix of particles follows the model at the temperature you set, and they move faster as the air gets hotter.
+- `channel.still`: Your device asks for reduced motion, so the particles stand still. Otherwise they move, faster as the air gets hotter.
 - `channel.find_status`: Hold the slider there for a moment.
 - `channel.find_held`: Found.
 - `cooldown.run_button`: Cool the channel

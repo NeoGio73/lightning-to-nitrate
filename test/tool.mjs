@@ -16,6 +16,7 @@
 //     its drift as an illustration and stages 5 and 6 say plainly that the paths are not loaded
 //   - the completion code appears only when the mode is finished, and matches certCode for the same inputs
 //   - sound is off by default and opens no audio until switched on; then thunder follows each flash
+//   - with reduced motion the 3D views stand still and nothing slides or fades
 //   - the page fetches nothing after it loads, stores only settings and progress, and logs no console error
 //   - the tool and the pre-game page link to each other, carrying the mode, and without WebGL the tool says so
 //     plainly and links to the pre-game page
@@ -404,6 +405,33 @@ for (const mode of [MODES[0], MODES[MODES.length - 1]]) await run(`phone, ${mode
 		await sp.click(`button[data-mode="${MODE}"]`);
 		ok(await sp.getAttribute('#sound', 'aria-pressed') === 'false', 'sound should be off again on the next visit');
 		await sctx.close();
+	}
+	// reduced motion: the particles of stage 2 and the molecules of stage 5 stand still, the storm needs no
+	// intro, a note says why, and nothing on the page slides or fades; without it the particles move
+	for (const reduce of [true, false]) {
+		const mctx = await browser.newContext({ viewport: { width: 1024, height: 700 }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
+		const mp = await mctx.newPage();
+		const still = async () => {
+			const a = await mp.locator('#view canvas.gl').screenshot();
+			await mp.waitForTimeout(900);
+			const b = await mp.locator('#view canvas.gl').screenshot();
+			return a.equals(b);
+		};
+		await mp.goto(BASE + `?mode=${MODE}&tier=low&stage=2`, { waitUntil: 'load' });
+		await mp.click(`button[data-mode="${MODE}"]`);
+		await mp.waitForTimeout(600);
+		ok(await still() === reduce, `reduced motion ${reduce ? 'on' : 'off'}: stage 2's particles should ${reduce ? 'stand still' : 'move'}`);
+		ok((await mp.$('#still-note') !== null) === reduce, `reduced motion ${reduce ? 'on' : 'off'}: the note about still particles is wrong`);
+		await mp.selectOption('#stage-pick', 'storm');
+		const fill = await mp.$eval('.thermo .fill', e => getComputedStyle(e).transitionDuration);
+		ok((fill === '0s') === reduce, `reduced motion ${reduce ? 'on' : 'off'}: the thermometer's transition is ${fill}`);
+		if (reduce) {
+			ok(await mp.$eval('#flash-cg', b => !b.disabled), 'reduced motion: the storm should be ready at once, without its intro');
+			await mp.selectOption('#stage-pick', 'fate');
+			await mp.waitForTimeout(600);
+			ok(await still(), 'reduced motion: stage 5 should stand still');
+		}
+		await mctx.close();
 	}
 	// review marks: with ?review=1 a value still to verify carries a dagger and its source; without it, nothing
 	for (const review of [true, false]) {

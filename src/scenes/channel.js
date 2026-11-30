@@ -52,7 +52,7 @@ export function buildParcel(ctx) {
 		barLabel.element.textContent = Number(barNm.toPrecision(3)).toLocaleString('en-US') + ' nm';
 		scene.background = tint(T);
 		glow.intensity = Math.max(0, (T - 1500) / 4500) * 40;
-		box.setSpeed(0.9 * Math.sqrt(T / 300));
+		box.setSpeed(ctx.reducedMotion ? 0 : 0.9 * Math.sqrt(T / 300));   // still when the device asks for reduced motion
 	}
 
 	return {
