@@ -211,7 +211,9 @@ For the co-author: the questions in `data/fate.json` (`questions_for_the_reviewe
 - `s6_crossed` counts a crossing when any sampled point of a path falls in a 0.1° tile with strikes that week.
 - Stage 6's trajectory map takes the week's lightning from `data/rain/summary.json` (`rain_week`), documented in `data/rain/README.md`.
 - The trajectory parser also accepts a minute field in the starting records, as newer endpoint files may have.
-- The README's links are relative, and the embed snippet has a placeholder address, because the tool is not served anywhere yet.
+- The README's mode links are relative; its embed snippet uses the GitHub Pages address, which works once Pages is switched on.
+- The site is published by a workflow (`.github/workflows/pages.yml`) rather than by committing the built files: it runs only after the checks pass on `main`, and only once the owner has set Settings → Pages → Source to GitHub Actions. It never switches Pages on itself.
+- The published site holds only what students need (`index.html`, `dist/`, `prelab/index.html`). The paper copy and REVIEW.md, which carry the reviewers' notes, stay in the repository; the repository is public, so they can still be read there.
 - Thunder is synthesized, not recorded: no sound files to license or load. Its timings are display settings in `data/tool.json`.
 - Sound is off at every visit and not remembered, so that it is always off by default.
 - The low tier draws at most 30 frames a second; the high and medium tiers at most 60.
