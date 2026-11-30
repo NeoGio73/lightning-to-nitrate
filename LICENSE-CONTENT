@@ -1,0 +1,17 @@
+Text and data: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 John Picione
+
+The text and the data of this repository are licensed under the Creative
+Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+This covers the files in data/, the pre-game page (prelab/), the build brief
+(HANDOFF.md) and the README. You may share and adapt them for any purpose,
+provided you give appropriate credit, link to the license, and indicate if
+changes were made.
+
+Not covered by this license:
+  - The program code is licensed under the MIT License; see LICENSE.
+  - Values taken from published sources remain the work of those sources;
+    each one is named beside its value in data/.
