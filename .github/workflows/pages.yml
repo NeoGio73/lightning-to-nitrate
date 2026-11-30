@@ -1,0 +1,65 @@
+# Publishes the tool on GitHub Pages, at https://neogio73.github.io/lightning-to-nitrate/
+#
+# It runs after the "checks" workflow has passed on main (or when started by hand from the Actions tab), builds the
+# tool and publishes only what students need: index.html, dist/ and the pre-game page. The paper copy, REVIEW.md
+# and the data stay in the repository.
+#
+# It does nothing until Pages is switched on, once, by the owner: Settings > Pages > Source: GitHub Actions.
+# It never changes that setting itself.
+name: pages
+
+on:
+  workflow_run:
+    workflows: [checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # only a build whose checks passed, and only once Pages has been switched on
+    if: >-
+      github.event.repository.has_pages &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build the tool and the pre-game page
+        run: node tools/build.mjs && node tools/build-prelab.mjs
+      - name: Gather the site (the tool at the root, the pre-game page beside it in prelab/)
+        run: |
+          mkdir -p _site/prelab
+          cp index.html _site/
+          cp -r dist _site/
+          cp prelab/index.html _site/prelab/
+          ls -R _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
