@@ -21,9 +21,10 @@ export function disposeScene(scene) {
 	scene.traverse(o => {
 		if (o.isCSS2DObject) labels.push(o);
 		if (o.geometry) o.geometry.dispose();
-		if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
+		if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
 	});
 	labels.forEach(l => { l.element.remove(); if (l.parent) l.parent.remove(l); });
+	if (scene.background && scene.background.isTexture) scene.background.dispose();
 }
 
 export function basicScene(background = COLORS.sky) {
@@ -47,33 +48,96 @@ export function rng(seed) {
 	};
 }
 
-// A cumulonimbus: a tower of puffs and a flat anvil on top. height is the cloud's height in scene units.
+// A cumulonimbus: a broad dark base, a tower of puffs that narrows as it rises, and an anvil that spreads
+// downwind (+x) at the top. height is the cloud's height in scene units. One sphere geometry is shared by all
+// puffs; the tier sets how round it is and how many puffs there are.
 export function cumulonimbus(settings, height = 6, seed = 7) {
 	const g = new THREE.Group();
 	const r = rng(seed);
-	const mat = new THREE.MeshLambertMaterial({ color: COLORS.cloud, emissive: 0x000000 });
-	const dark = new THREE.MeshLambertMaterial({ color: 0x8e98a6, emissive: 0x000000 });
 	const seg = settings.segments;
-	const n = Math.max(10, Math.round(34 * settings.puffs));
-	for (let i = 0; i < n; i++) {
-		const f = i / n;
-		const y = f * height * 0.78;
-		const spread = 1.1 + f * 0.6;
-		const s = new THREE.Mesh(new THREE.SphereGeometry(0.9 + r() * 0.7, seg, Math.max(5, seg * 0.7)), f < 0.25 ? dark : mat);
-		s.position.set((r() - 0.5) * spread * 2, y, (r() - 0.5) * spread * 2);
-		g.add(s);
+	const geo = new THREE.SphereGeometry(1, seg, Math.max(5, Math.round(seg * 0.7)));
+	const white = new THREE.MeshStandardMaterial({ color: 0xe8ecf2, roughness: 1, metalness: 0, emissive: 0x10141a });
+	const grey = new THREE.MeshStandardMaterial({ color: 0xa7b0bd, roughness: 1, metalness: 0 });
+	const dark = new THREE.MeshStandardMaterial({ color: 0x59626f, roughness: 1, metalness: 0 });
+	const puff = (mat, x, y, z, rad, flat = 1) => {
+		const m = new THREE.Mesh(geo, mat);
+		m.position.set(x, y, z);
+		m.scale.set(rad, rad * flat, rad);
+		g.add(m);
+	};
+	const base = Math.max(6, Math.round(14 * settings.puffs));
+	for (let i = 0; i < base; i++) {                     // the base: wide, flat and dark
+		const a = (i / base) * Math.PI * 2, d = 0.6 + r() * 1.3;
+		puff(dark, Math.cos(a) * d, 0.35 + r() * 0.3, Math.sin(a) * d, 0.9 + r() * 0.5, 0.6);
 	}
-	const anvil = Math.max(6, Math.round(16 * settings.puffs));
-	for (let i = 0; i < anvil; i++) {
-		const a = (i / anvil) * Math.PI * 2;
-		const rad = 1.5 + r() * 2.8;
-		const s = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 0.6, seg, Math.max(5, seg * 0.7)), mat);
-		s.scale.y = 0.45;
-		s.position.set(Math.cos(a) * rad + 1.2, height * 0.82 + r() * 0.4, Math.sin(a) * rad * 0.8);
-		g.add(s);
+	const tower = Math.max(10, Math.round(30 * settings.puffs));
+	for (let i = 0; i < tower; i++) {                    // the tower: narrower and whiter as it rises
+		const f = i / tower, y = 0.8 + f * height * 0.68, spread = 1.5 - f * 0.55;
+		puff(f < 0.18 ? grey : white, (r() - 0.5) * spread * 2, y, (r() - 0.5) * spread * 2, 0.75 + r() * 0.55 - f * 0.15);
 	}
-	g.userData.materials = [mat, dark];
+	const anvil = Math.max(6, Math.round(20 * settings.puffs));
+	for (let i = 0; i < anvil; i++) {                    // the anvil: a flat shelf, stretched downwind
+		const a = (i / anvil) * Math.PI * 2, d = 1.2 + r() * 2.4;
+		puff(white, Math.cos(a) * d * 1.35 + 1.3, height * 0.84 + r() * 0.35, Math.sin(a) * d * 0.8, 0.8 + r() * 0.6, 0.38);
+	}
+	g.userData.materials = [white, grey, dark];
 	return g;
+}
+
+// A few small fair-weather clouds over land and sea, for depth (how many depends on the tier)
+export function distantClouds(settings, count, seed = 19, area = 22) {
+	const g = new THREE.Group();
+	if (!count) return g;
+	const r = rng(seed);
+	const geo = new THREE.SphereGeometry(1, settings.segments, Math.max(5, Math.round(settings.segments * 0.7)));
+	const mat = new THREE.MeshStandardMaterial({ color: 0xdfe4ea, roughness: 1 });
+	for (let k = 0; k < count; k++) {
+		const cx = (r() - 0.5) * area * 2, cz = -6 - r() * area, n = 3 + Math.floor(r() * 3);
+		for (let i = 0; i < n; i++) {
+			const m = new THREE.Mesh(geo, mat);
+			const rad = 0.5 + r() * 0.5;
+			m.scale.set(rad * 1.3, rad * 0.7, rad);
+			m.position.set(cx + (r() - 0.5) * 1.6, 2.4 + r() * 0.5, cz + (r() - 0.5) * 0.8);
+			g.add(m);
+		}
+	}
+	return g;
+}
+
+// A vertical gradient as a texture: the sky behind a scene, or the fade of a rain shaft
+export function gradientTexture(stops, alpha = false) {
+	const c = document.createElement('canvas');
+	c.width = 4; c.height = 256;
+	const x = c.getContext('2d'), grad = x.createLinearGradient(0, 0, 0, 256);
+	stops.forEach(([at, color]) => grad.addColorStop(at, color));
+	x.fillStyle = grad;
+	x.fillRect(0, 0, 4, 256);
+	const t = new THREE.CanvasTexture(c);
+	if (!alpha) t.colorSpace = THREE.SRGBColorSpace;
+	return t;
+}
+
+// Rain falling from the cloud base: a soft grey column that fades toward the ground
+export function rainShaft(height, radius, segments) {
+	const tex = gradientTexture([[0, 'rgba(150,160,175,0.55)'], [1, 'rgba(150,160,175,0)']], true);
+	const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.25, height, Math.max(8, segments), 1, true),
+		new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+	m.userData.texture = tex;
+	return m;
+}
+
+// A soft round glow (a sprite), for the air lit around a bolt: local, never the whole view
+export function glowSprite(color, size) {
+	const c = document.createElement('canvas');
+	c.width = c.height = 64;
+	const x = c.getContext('2d'), grad = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+	grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,0.45)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+	x.fillStyle = grad;
+	x.fillRect(0, 0, 64, 64);
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+	s.scale.set(size, size, 1);
+	s.visible = false;
+	return s;
 }
 
 // The bolt: a LightningStrike geometry (three-stdlib) built once per strike, drawn as a white core inside a
@@ -115,7 +179,7 @@ export { flashLevel, glowLevel, FLASH_SECONDS, GLOW_SECONDS } from '../flash.js'
 // species: one of N2, O2, NO, N, O for each particle. setMix() changes as few particles as it can.
 export function particleBox(settings, count, size = 6, seed = 11) {
 	const r = rng(seed);
-	const seg = settings.segments;
+	const seg = Math.min(settings.segments, 12);                 // small spheres: more segments would not show
 	const geo = new THREE.SphereGeometry(0.16, seg, Math.max(5, Math.round(seg * 0.7)));
 	const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 	const mesh = new THREE.InstancedMesh(geo, mat, count * 2);

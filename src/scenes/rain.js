@@ -38,7 +38,7 @@ export function buildRain(ctx) {
 	scene.add(l);
 
 	// rain: short streaks (static when the device asks for reduced motion)
-	const r = rng(3), n = 260;
+	const r = rng(3), n = ctx.settings.rain;
 	const pts = new Float32Array(n * 6);
 	const drops = [];
 	for (let i = 0; i < n; i++) drops.push([(r() - 0.5) * 16, r() * 9, (r() - 0.5) * 12]);

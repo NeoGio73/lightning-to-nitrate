@@ -185,6 +185,7 @@ $('tier-pick').addEventListener('change', e => {
 // Sound: off at every visit until the student turns it on (not remembered, so it is always off by default)
 const sound = createSound(tool.sound);
 window.__thunder = sound.log;               // thunder started, read by the tests; nothing is stored or sent
+window.__renders = () => engine.renders;   // frames drawn, read by tools/bench-tiers.mjs and the tests
 $('sound').addEventListener('click', () => {
 	if (!sound.available) { announce(tool.sound.unavailable); return; }
 	sound.setOn(!sound.on);

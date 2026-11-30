@@ -5,7 +5,7 @@
 // The same scene, calm, serves stage 4 (with the heated column of air) and the summary.
 
 import * as THREE from 'three';
-import { basicScene, cumulonimbus, createBolt, flashLevel, glowLevel, FLASH_SECONDS, GLOW_SECONDS, label, disposeScene, COLORS, rng } from './common.js';
+import { basicScene, cumulonimbus, distantClouds, gradientTexture, rainShaft, glowSprite, createBolt, flashLevel, glowLevel, FLASH_SECONDS, GLOW_SECONDS, label, disposeScene, COLORS, rng } from './common.js';
 import { esc } from '../format.js';
 
 import { OUTLINE } from '../outline.js';
@@ -15,20 +15,31 @@ const toXZ = ([lon, lat]) => [(lon - LON0) * SX, -(lat - LAT0) * SZ];
 
 export function buildStorm(ctx, variant = 'storm') {
 	const words = ctx.tool.storm, settings = ctx.settings;
-	const { scene } = basicScene(0x24344a);
-	scene.fog = new THREE.Fog(0x24344a, 30, 70);
+	const { scene, hemi, sun } = basicScene(0x24344a);
+	// a late-afternoon sky: dark storm grey overhead, paler toward the horizon; the sun low in the west
+	scene.background = gradientTexture([[0, '#1b2533'], [0.55, '#3d4f66'], [1, '#8796a8']]);
+	scene.fog = new THREE.Fog(0x8796a8, 30, 72);                  // the same color as the sky at the horizon
+	hemi.color.set(0xc4d2e4); hemi.groundColor.set(0x33402a); hemi.intensity = 1.1;
+	sun.color.set(0xffe2b8); sun.intensity = 1.6; sun.position.set(-14, 9, 6);
 	const camera = new THREE.PerspectiveCamera(42, 1.6, 0.1, 200);
 	const far = variant !== 'storm';
-	camera.position.set(far ? 15 : 11, far ? 19 : 15, far ? 21 : 17);
+	camera.position.set(far ? 15 : 12, far ? 17 : 10.5, far ? 22 : 18);
 
 	// sea and land
-	const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshLambertMaterial({ color: COLORS.sea }));
+	const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x1f5a78, roughness: 0.35, metalness: 0.05 }));
 	sea.rotation.x = -Math.PI / 2;
 	scene.add(sea);
-	const shape = new THREE.Shape(OUTLINE.map(p => { const [x, z] = toXZ(p); return new THREE.Vector2(x, -z); }));
-	const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color: COLORS.land }));
+	const pts = OUTLINE.map(p => { const [x, z] = toXZ(p); return new THREE.Vector2(x, -z); });
+	const mid = pts.reduce((a, p) => a.add(p), new THREE.Vector2()).divideScalar(pts.length);
+	const beach = new THREE.Shape(pts.map(p => p.clone().sub(mid).multiplyScalar(1.015).add(mid)));
+	const sand = new THREE.Mesh(new THREE.ExtrudeGeometry(beach, { depth: 0.2, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: COLORS.sand, roughness: 1 }));
+	sand.rotation.x = -Math.PI / 2;
+	sand.position.y = -0.02;
+	scene.add(sand);
+	const land = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.25, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x4f7340, roughness: 0.95 }));
 	land.rotation.x = -Math.PI / 2;
 	scene.add(land);
+	scene.add(distantClouds(settings, settings.distant));
 	const placeLabel = (html, x, y, z, cls) => { const l = label(html, cls); l.position.set(x, y, z); scene.add(l); return l; };
 	const named = variant !== 'start';
 	if (named) {
@@ -39,7 +50,8 @@ export function buildStorm(ctx, variant = 'storm') {
 
 	// where the breezes meet: the middle of the peninsula at the latitude of the storm
 	const westX = toXZ([-82.7, LAT0])[0], eastX = toXZ([-80.6, LAT0])[0], meetX = (westX + eastX) / 2;
-	const cloudPos = new THREE.Vector3(meetX, 0.3, 0);
+	const BASE = 1.15;                                        // the cloud base stands this far above the ground
+	const cloudPos = new THREE.Vector3(meetX, BASE + 0.3, 0);
 
 	// sea breezes: two rows of arrows
 	const breezes = new THREE.Group();
@@ -69,30 +81,35 @@ export function buildStorm(ctx, variant = 'storm') {
 	const cloud = cumulonimbus(settings, 6.2, 5);
 	cloud.position.copy(cloudPos);
 	scene.add(cloud);
+	const shaft = rainShaft(BASE + 0.1, 1.5, settings.segments);    // rain under the mature cloud
+	shaft.position.set(meetX + 0.7, (BASE + 0.1) / 2 + 0.2, -0.6);
+	scene.add(shaft);
 	const charges = new THREE.Group();
 	for (const c of words.charges) {
 		const l = label(`<b>${esc(c.sign)}</b> ${esc(c.label)}`, 'charge' + (c.sign === '+' ? ' pos' : ' neg'));
-		l.position.set(meetX + 4.6, 0.3 + c.height * 6.2, 1.2);
-		l.center.set(0, 0.5);
+		l.position.set(meetX - 2.2, cloudPos.y + c.height * 6.2, 1.2);
+		l.center.set(1, 0.5);                                  // labels stand to the west of the cloud, clear of the anvil
 		charges.add(l);
 	}
-	const cloudLabel = placeLabel(esc(words.cloud), meetX - 2.6, 6.9, 0.5, 'small');
+	const cloudLabel = placeLabel(esc(words.cloud), meetX + 1.5, cloudPos.y + 6.9, 0.5, 'small');
 	cloudLabel.visible = named;
 	scene.add(charges);
 
 	// light from the flash: a local light near the bolt, nothing for the whole scene
 	const glowLight = new THREE.PointLight(0xbcd0ff, 0, 11, 1.6);
 	scene.add(glowLight);
+	const airGlow = glowSprite(0xb8cbff, 3.2), groundGlow = glowSprite(0xe6edff, 1.6);
+	scene.add(airGlow, groundGlow);
 	const bolt = createBolt(scene);
 
 	// stage 4: the column of air the channel heated, drawn steady (it is not a flash)
 	let column = null;
 	if (variant === 'perflash') {
-		bolt.shape(new THREE.Vector3(meetX + 0.3, 1.4, 0.2), new THREE.Vector3(meetX + 0.9, 0.3, 0.6), 0.05, false);
+		bolt.shape(new THREE.Vector3(meetX + 0.3, BASE + 0.4, 0.2), new THREE.Vector3(meetX + 0.9, 0.3, 0.6), 0.05, false);
 		bolt.set(0.35);
-		column = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.2, Math.max(8, settings.segments), 1, true),
+		column = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, BASE + 0.2, Math.max(8, settings.segments), 1, true),
 			new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: 0.25, depthWrite: false }));
-		column.position.set(meetX + 0.6, 0.9, 0.4);
+		column.position.set(meetX + 0.6, (BASE + 0.2) / 2 + 0.25, 0.4);
 		scene.add(column);
 	}
 
@@ -108,6 +125,7 @@ export function buildStorm(ctx, variant = 'storm') {
 		cloud.scale.set(g, g, g);
 		const show = grow >= 1 || variant !== 'storm';
 		charges.visible = show && variant === 'storm';
+		shaft.visible = grow >= 0.9 || variant !== 'storm';
 		cloudLabel.visible = show && named;
 		if (s >= 1) introDone = true;
 	}
@@ -121,9 +139,14 @@ export function buildStorm(ctx, variant = 'storm') {
 		if (flash && (now - flash.start) / 1000 < (flash.kind === 'glow' ? GLOW_SECONDS : FLASH_SECONDS)) return 'busy';
 		const kind = ctx.reduceFlashes() ? 'glow' : 'flash';
 		if (!ctx.gate.request(kind)) return 'limit';
-		if (ic) bolt.shape(new THREE.Vector3(meetX - 1.8, 3.1 + rand(), 0.3), new THREE.Vector3(meetX + 2.2, 4.4 + rand() * 0.6, 0.8), 0.05, true);
-		else bolt.shape(new THREE.Vector3(meetX + (rand() - 0.5) * 1.2, 1.6, 0.6), new THREE.Vector3(meetX + (rand() - 0.5) * 3, 0.27, 0.6 + (rand() - 0.5) * 1.5), 0.06, true);
-		glowLight.position.set(meetX, ic ? 3.8 : 1.4, 1.2);
+		let from, to;
+		if (ic) { from = new THREE.Vector3(meetX - 1.6, BASE + 2.6 + rand(), 1.4); to = new THREE.Vector3(meetX + 2.0, BASE + 3.8 + rand() * 0.6, 1.6); }
+		else { from = new THREE.Vector3(meetX + (rand() - 0.5) * 1.2, BASE + 0.5, 1.2); to = new THREE.Vector3(meetX + (rand() - 0.5) * 2.4, 0.27, 1.6 + rand() * 1.2); }
+		bolt.shape(from, to, ic ? 0.06 : 0.085, true);
+		glowLight.position.set(meetX, ic ? BASE + 3.2 : BASE * 0.6, 2.2);
+		airGlow.position.copy(from).lerp(to, 0.5);
+		airGlow.scale.setScalar(ic ? 4.2 : 3.2);
+		groundGlow.position.copy(to).setY(0.35);
 		flash = { start: now, kind, ic };
 		return kind;
 	}
@@ -137,7 +160,9 @@ export function buildStorm(ctx, variant = 'storm') {
 			const level = flash.kind === 'glow' ? glowLevel(s) : flashLevel(s);
 			bolt.set(level);
 			glowLight.intensity = level * (flash.ic ? 90 : 60);
-			if (s > (flash.kind === 'glow' ? GLOW_SECONDS : FLASH_SECONDS)) { flash = null; bolt.set(0); glowLight.intensity = 0; }
+			airGlow.visible = level > 0.002; airGlow.material.opacity = 0.55 * level;
+			groundGlow.visible = !flash.ic && level > 0.002; groundGlow.material.opacity = 0.8 * level;
+			if (s > (flash.kind === 'glow' ? GLOW_SECONDS : FLASH_SECONDS)) { flash = null; bolt.set(0); glowLight.intensity = 0; airGlow.visible = groundGlow.visible = false; }
 		}
 	}
 	intro(0);
@@ -145,7 +170,7 @@ export function buildStorm(ctx, variant = 'storm') {
 
 	return {
 		scene, camera, update, strike,
-		orbit: { target: new THREE.Vector3(meetX - 1, 2.2, 0), minDistance: 8, maxDistance: 40, maxPolarAngle: Math.PI * 0.47 },
+		orbit: { target: new THREE.Vector3(meetX - 1, 3, 0), minDistance: 8, maxDistance: 40, maxPolarAngle: Math.PI * 0.47 },
 		get ready() { return introDone; },
 		dispose() { bolt.dispose(); disposeScene(scene); }
 	};
